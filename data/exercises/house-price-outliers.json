@@ -1,0 +1,33 @@
+{
+  "id": "house-price-outliers",
+  "title": "House Price Outlier Detection",
+  "slug": "house-price-outliers",
+  "description": "Identify and characterize outlier properties in the Ames housing dataset using IQR and Z-score methods.",
+  "difficulty": "advanced",
+  "tags": ["pandas", "outliers", "statistics", "cleaning"],
+  "languages": ["python"],
+  "dataset": {
+    "id": "house-prices",
+    "name": "House Prices (Ames)",
+    "source": "huggingface",
+    "sourceId": "emilhvitfeldt/ames",
+    "description": "Ames, Iowa housing dataset with 79 features and 2,930 observations of residential properties.",
+    "rows": 2930,
+    "columns": 79,
+    "size": "1.2 MB",
+    "tags": ["tabular", "regression", "real-estate"],
+    "license": "CC0",
+    "url": "https://huggingface.co/datasets/emilhvitfeldt/ames"
+  },
+  "statement": "## House Price Outlier Detection\n\nThe Ames housing dataset contains detailed information about 2,930 residential properties. Outlier detection is a critical step before building any price prediction model.\n\n### Tasks\n\n1. **IQR method**: Apply the IQR outlier detection method to `SalePrice`. Define outliers as values below `Q1 - 1.5*IQR` or above `Q3 + 1.5*IQR`. How many outliers are there?\n\n2. **Z-score method**: Apply Z-score outlier detection (threshold = 3) to `SalePrice`. Compare the results with the IQR method — do they agree?\n\n3. **Multivariate outliers**: A simple multivariate approach: find properties that are outliers in *both* `SalePrice` and `GrLivArea` (above-ground living area). These are the most suspicious data points.\n\n4. **Outlier profiling**: For the IQR outliers identified in task 1, compute the distribution across `Neighborhood`. Are outliers concentrated in specific neighborhoods?\n\n5. **Missing data interaction**: Compute the percentage of missing values for each column. Which columns have more than 30% missing? Should these columns be dropped before modeling?",
+  "starterCode": {
+    "python": "import pandas as pd\nimport numpy as np\n\n# Dataset pre-loaded as `df`\n# Key columns: SalePrice, GrLivArea, Neighborhood, OverallQual, YearBuilt, ...\n\n# Task 1: IQR outlier detection on SalePrice\n# Q1 = df['SalePrice'].quantile(0.25)\n# Q3 = ...\n# IQR = ...\n# iqr_outliers = ...\n\n# Task 2: Z-score method on SalePrice\n# z_scores = ...\n# zscore_outliers = ...\n\n# Task 3: Multivariate outliers (SalePrice + GrLivArea)\n# both_outliers = ...\n\n# Task 4: Outlier distribution by Neighborhood\n# outlier_neighborhoods = ...\n\n# Task 5: Missing data audit\n# missing_pct = ...\n# high_missing = ...\n"
+  },
+  "hints": [
+    "For task 1: `Q1 = df['SalePrice'].quantile(0.25)`, `Q3 = df['SalePrice'].quantile(0.75)`, `IQR = Q3 - Q1`, then filter with boolean indexing.",
+    "For Z-scores: `from scipy import stats` — or implement manually as `(df['SalePrice'] - df['SalePrice'].mean()) / df['SalePrice'].std()`.",
+    "For task 5: `df.isnull().sum() / len(df) * 100` gives you the missing percentage per column. Sort descending to find the worst offenders."
+  ],
+  "createdAt": "2026-04-20T00:00:00.000Z",
+  "updatedAt": "2026-04-20T00:00:00.000Z"
+}

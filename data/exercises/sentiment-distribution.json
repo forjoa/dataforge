@@ -1,0 +1,33 @@
+{
+  "id": "sentiment-distribution",
+  "title": "Sentiment Distribution Analysis",
+  "slug": "sentiment-distribution",
+  "description": "Analyze the distribution of positive and negative sentiments in a large Twitter dataset.",
+  "difficulty": "intermediate",
+  "tags": ["pandas", "nlp", "distribution", "value-counts"],
+  "languages": ["python"],
+  "dataset": {
+    "id": "sentiment140",
+    "name": "Sentiment140",
+    "source": "huggingface",
+    "sourceId": "sentiment140",
+    "description": "1.6 million tweets labeled as positive or negative sentiment, collected in 2009.",
+    "rows": 1600000,
+    "columns": 6,
+    "size": "238 MB",
+    "tags": ["nlp", "text", "sentiment", "twitter"],
+    "license": "CC BY",
+    "url": "https://huggingface.co/datasets/sentiment140"
+  },
+  "statement": "## Sentiment Distribution Analysis\n\nSentiment140 contains 1.6 million tweets with binary sentiment labels: 0 (negative) and 4 (positive). It was created by Stanford researchers using emoticons as distant supervision.\n\n### Tasks\n\n1. **Label balance**: How balanced is the dataset? Compute the percentage of positive vs negative samples.\n\n2. **User activity**: Which are the top 10 most active users (by tweet count)? Is there a correlation between user activity and sentiment?\n\n3. **Text length**: Compute the distribution of tweet lengths (character count) for positive vs negative tweets. Is there a difference?\n\n4. **Time patterns**: Parse the `date` column and analyze whether sentiment varies by hour of day or day of week.\n\n5. **Cleaning audit**: How many tweets contain URLs? How many contain `@` mentions? Compute these as percentages of the total dataset.",
+  "starterCode": {
+    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df`\n# Columns: sentiment (0=negative, 4=positive), ids, date, flag, user, text\n# Note: this is a large dataset — work with a sample if needed:\n# df_sample = df.sample(n=10000, random_state=42)\n\n# Task 1: Label balance\n# balance = ...\n\n# Task 2: Top 10 users by activity + sentiment correlation\n# top_users = ...\n\n# Task 3: Tweet length distribution by sentiment\n# df['text_length'] = ...\n# length_stats = ...\n\n# Task 4: Sentiment by time (parse date first)\n# df['date_parsed'] = pd.to_datetime(df['date'], ...)\n# time_patterns = ...\n\n# Task 5: URL and mention prevalence\n# url_count = ...\n# mention_count = ...\n"
+  },
+  "hints": [
+    "For task 1, use `df['sentiment'].value_counts(normalize=True)` to get proportions directly.",
+    "For task 4, the date format in Sentiment140 is non-standard. Try `pd.to_datetime(df['date'], format='%a %b %d %H:%M:%S PDT %Y', errors='coerce')`.",
+    "For task 5, use `df['text'].str.contains('http', na=False).sum()` to count URLs."
+  ],
+  "createdAt": "2026-04-20T00:00:00.000Z",
+  "updatedAt": "2026-04-20T00:00:00.000Z"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "iris-species-classification",
+  "title": "Iris Species Classification",
+  "slug": "iris-species-classification",
+  "description": "Compute descriptive statistics and visualize feature distributions for the classic Iris dataset.",
+  "difficulty": "beginner",
+  "tags": ["pandas", "statistics", "eda"],
+  "languages": ["python"],
+  "dataset": {
+    "id": "iris",
+    "name": "Iris",
+    "source": "huggingface",
+    "sourceId": "scikit-learn/iris",
+    "description": "The classic Iris flower dataset with 150 samples across 3 species and 4 measurements.",
+    "rows": 150,
+    "columns": 5,
+    "size": "5 KB",
+    "tags": ["tabular", "classification", "multiclass"],
+    "license": "CC0",
+    "url": "https://huggingface.co/datasets/scikit-learn/iris"
+  },
+  "statement": "## Iris Species: Descriptive Statistics\n\nThe Iris dataset contains measurements of 150 iris flowers across three species: *setosa*, *versicolor*, and *virginica*.\n\nEach sample has four features:\n- `sepal length (cm)`\n- `sepal width (cm)`  \n- `petal length (cm)`\n- `petal width (cm)`\n\n### Tasks\n\n1. **Summary statistics**: Use `describe()` grouped by species. Which species has the largest average petal length?\n\n2. **Feature spread**: For each feature, compute the coefficient of variation (standard deviation / mean) per species. Which feature is most consistent within a species?\n\n3. **Separability**: Find the feature that has the largest difference in means between *setosa* and *virginica*. This is often used as a proxy for linear separability.\n\n4. **Outlier check**: For each numeric feature, identify any values that fall more than 2 standard deviations from the species mean.\n\n5. **Correlation**: Compute the correlation matrix for the four numeric features (ignoring species). Which two features are most correlated?",
+  "starterCode": {
+    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df`\n# Columns: sepal length (cm), sepal width (cm), petal length (cm), petal width (cm), target\n# Note: 'target' is 0=setosa, 1=versicolor, 2=virginica\n\n# Task 1: Summary statistics per species\n# summary = ...\n\n# Task 2: Coefficient of variation per species and feature\n# cv = ...\n\n# Task 3: Feature with largest mean difference between setosa and virginica\n# separability = ...\n\n# Task 4: Outliers (> 2 std devs from species mean)\n# outliers = ...\n\n# Task 5: Correlation matrix\n# correlation = ...\n"
+  },
+  "hints": [
+    "For task 1, use `df.groupby('target').describe()` — but first map the target integers to species names with a dict.",
+    "Coefficient of variation: `df.groupby('target').std() / df.groupby('target').mean()`",
+    "For task 3, filter setosa with `df[df['target'] == 0]` and virginica with `df[df['target'] == 2]`, then compute mean differences."
+  ],
+  "createdAt": "2026-04-20T00:00:00.000Z",
+  "updatedAt": "2026-04-20T00:00:00.000Z"
+}

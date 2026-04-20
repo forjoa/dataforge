@@ -1,26 +1,103 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #fafafa;
+    --foreground: #0a0a0a;
+    --border: #e5e5e5;
+    --border-strong: #0a0a0a;
+    --muted: #737373;
+    --muted-bg: #f5f5f5;
+    --card-bg: #ffffff;
+    --card-border: #e5e5e5;
+    --accent: #0a0a0a;
+    --accent-fg: #fafafa;
+
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-mono: 'Geist Mono', monospace;
+
+    /* Sharp corners — editorial aesthetic, not friendly */
+    --radius: 2px;
+    --radius-lg: 4px;
+
+    --tracking-display: 0.02em;
+    --tracking-ui: 0.05em;
+  }
+
+  * {
+    box-sizing: border-box;
+    border-color: var(--border);
+  }
+
+  html {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  body {
+    font-family: var(--font-mono);
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: var(--tracking-display);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  /* Ensure all other headings use mono */
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    letter-spacing: var(--tracking-ui);
+    text-transform: uppercase;
+  }
+
+  /* Reset link styles */
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Code blocks */
+  code,
+  pre {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+
+  /* Remove default button styles */
+  button {
+    font-family: var(--font-mono);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  .tracking-ui {
+    letter-spacing: var(--tracking-ui);
+  }
+
+  .tracking-display {
+    letter-spacing: var(--tracking-display);
+  }
 }

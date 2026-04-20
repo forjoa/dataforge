@@ -1,0 +1,100 @@
+'use client'
+
+import { useState } from 'react'
+import type { Exercise } from '@/lib/types'
+import { ExerciseStatement } from './ExerciseStatement'
+import { CodeEditor } from './CodeEditor'
+import { DatasetCard } from '@/components/dataset/DatasetCard'
+import { useEditor } from '@/hooks/useEditor'
+import { DifficultyBadge, TagBadge } from '@/components/exercise/ExerciseBadge'
+
+interface PlaygroundLayoutProps {
+  exercise: Exercise
+}
+
+/**
+ * Main playground layout — 40/60 split between statement panel and editor.
+ * Left panel: exercise statement + dataset preview (collapsible).
+ * Right panel: Monaco code editor with language tabs.
+ */
+export function PlaygroundLayout({ exercise }: PlaygroundLayoutProps) {
+  const defaultLanguage = exercise.languages[0]
+  const { code, language, setCode, setLanguage, resetCode } = useEditor(
+    exercise.starterCode,
+    defaultLanguage,
+  )
+
+  // Track which left panel tab is active: statement or dataset
+  const [leftTab, setLeftTab] = useState<'statement' | 'dataset'>('statement')
+
+  return (
+    <div className="flex h-[calc(100vh-3rem)] mt-12">
+      {/* Left panel — 40% */}
+      <div
+        className="w-2/5 shrink-0 flex flex-col border-r overflow-hidden"
+        style={{ borderColor: 'var(--border)' }}
+      >
+        {/* Exercise header */}
+        <div
+          className="px-6 py-4 border-b shrink-0"
+          style={{ borderColor: 'var(--border)', backgroundColor: 'var(--muted-bg)' }}
+        >
+          <div className="flex items-start justify-between gap-3 mb-2">
+            <h1 className="font-display text-2xl tracking-display leading-none">
+              {exercise.title}
+            </h1>
+            <DifficultyBadge difficulty={exercise.difficulty} />
+          </div>
+          <div className="flex flex-wrap gap-1 mt-2">
+            {exercise.tags.map((tag) => (
+              <TagBadge key={tag} tag={tag} />
+            ))}
+          </div>
+        </div>
+
+        {/* Tab switcher: Statement / Dataset */}
+        <div className="flex shrink-0 border-b" style={{ borderColor: 'var(--border)' }}>
+          {(['statement', 'dataset'] as const).map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setLeftTab(tab)}
+              className="flex-1 py-2 text-xs tracking-ui uppercase border-r transition-colors"
+              style={{
+                borderColor: 'var(--border)',
+                backgroundColor: leftTab === tab ? 'var(--foreground)' : 'transparent',
+                color: leftTab === tab ? 'var(--background)' : 'var(--foreground)',
+                fontFamily: 'var(--font-mono)',
+              }}
+              aria-label={`Show ${tab} panel`}
+            >
+              {tab === 'statement' ? 'Statement' : 'Dataset'}
+            </button>
+          ))}
+        </div>
+
+        {/* Panel content */}
+        <div className="flex-1 overflow-hidden">
+          {leftTab === 'statement' ? (
+            <ExerciseStatement statement={exercise.statement} />
+          ) : (
+            <div className="h-full overflow-y-auto p-4">
+              <DatasetCard dataset={exercise.dataset} />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Right panel — 60% */}
+      <div className="flex-1 overflow-hidden">
+        <CodeEditor
+          code={code}
+          language={language}
+          availableLanguages={exercise.languages}
+          onChange={setCode}
+          onLanguageChange={setLanguage}
+          onReset={resetCode}
+        />
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,33 @@
+{
+  "id": "energy-time-series-resampling",
+  "title": "Energy Consumption Time Series Resampling",
+  "slug": "energy-time-series-resampling",
+  "description": "Resample hourly energy consumption data to daily and weekly aggregations using pandas.",
+  "difficulty": "intermediate",
+  "tags": ["pandas", "time-series", "resampling", "aggregation"],
+  "languages": ["python"],
+  "dataset": {
+    "id": "energy-consumption",
+    "name": "Hourly Energy Consumption",
+    "source": "huggingface",
+    "sourceId": "EDS-lab/electricity-demand",
+    "description": "Hourly electricity demand data across multiple regions, useful for time series analysis and forecasting.",
+    "rows": 145366,
+    "columns": 4,
+    "size": "8 MB",
+    "tags": ["time-series", "energy", "forecasting"],
+    "license": "CC BY 4.0",
+    "url": "https://huggingface.co/datasets/EDS-lab/electricity-demand"
+  },
+  "statement": "## Energy Consumption Time Series Resampling\n\nTime series resampling is one of the most common operations in energy data analysis. You'll work with hourly electricity demand data and produce meaningful aggregations.\n\n### Tasks\n\n1. **Parse timestamps**: Ensure the datetime column is correctly parsed. Set it as the index. Check the frequency — is the data truly hourly?\n\n2. **Daily resampling**: Resample to daily frequency using `sum` for total consumption and `mean` for average hourly consumption. Which day had the highest total demand?\n\n3. **Weekly patterns**: Compute the average hourly consumption for each day of the week (Monday–Sunday). Is there a clear weekday vs weekend pattern?\n\n4. **Monthly aggregation**: Compute total monthly consumption. Plot-ready: output a DataFrame with month as index and total_kwh as column.\n\n5. **Rolling average**: Compute a 7-day rolling average of daily consumption. This smooths out weekday/weekend noise. Output the first 30 daily rows with the rolling average column added.",
+  "starterCode": {
+    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df`\n# Expected columns include a datetime column and a numeric demand/consumption column\n# Adjust column names to match the actual dataset after inspecting df.head()\n\n# Task 1: Parse and set datetime index\n# df['datetime'] = pd.to_datetime(df['datetime_column'])\n# df = df.set_index('datetime')\n# Check frequency: df.index.freq or df.index.diff().value_counts()\n\n# Task 2: Daily resampling\n# daily = df['demand_column'].resample('D').agg(['sum', 'mean'])\n\n# Task 3: Day-of-week patterns\n# df['day_of_week'] = df.index.day_name()\n# dow_pattern = ...\n\n# Task 4: Monthly aggregation\n# monthly = ...\n\n# Task 5: 7-day rolling average on daily data\n# daily_rolling = ...\n"
+  },
+  "hints": [
+    "For task 1: Use `pd.to_datetime()` and then `.set_index()`. To check frequency: `pd.infer_freq(df.index)` or `df.index.to_series().diff().value_counts().head()`.",
+    "For task 3: After resampling to daily, use `df.index.day_name()` to get day names, then `groupby` on that.",
+    "For task 5: After computing daily totals, use `.rolling(window=7).mean()` to get a 7-day rolling average."
+  ],
+  "createdAt": "2026-04-20T00:00:00.000Z",
+  "updatedAt": "2026-04-20T00:00:00.000Z"
+}
