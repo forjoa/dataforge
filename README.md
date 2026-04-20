@@ -1,36 +1,114 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DataForge
 
-## Getting Started
+An open source platform for exploring real datasets and solving data challenges in an integrated code playground — directly in the browser. No setup, no backend, no account required.
 
-First, run the development server:
+Pick an exercise, read the dataset, write your code.
+
+---
+
+## What it is
+
+DataForge is a learning environment for data practitioners. Each exercise connects a real public dataset (from HuggingFace, Kaggle, UCI, and others) with a structured challenge and a code editor with syntax highlighting and starter code.
+
+The current focus is Python and SQL. R and JavaScript support are on the roadmap.
+
+Everything runs client-side. There is no backend, no database, and no authentication in the current version. Exercises are static JSON files — which means anyone can contribute one via pull request.
+
+**Current phase:** MVP v0.1 — exercise list, filters, and playground with dataset preview.
+
+---
+
+## Stack
+
+- **Next.js 16** (App Router, TypeScript strict)
+- **shadcn/ui** with a custom black-and-white theme
+- **Tailwind CSS v4**
+- **Monaco Editor** for code editing
+- **Zod** for runtime validation of all external data
+- **HuggingFace Datasets API** for dataset preview rows
+
+---
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 18+
+- npm, pnpm, or yarn
+
+### Install
+
+```bash
+git clone https://github.com/forjoa/dataforge.git
+cd dataforge
+npm install
+```
+
+### Run in development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). The app redirects to `/exercises`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Build for production
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+### Type check
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npx tsc --noEmit
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project structure
 
-## Deploy on Vercel
+```
+app/                    # Next.js App Router pages
+  exercises/            # Exercise list page
+  exercises/[id]/       # Individual playground
+components/
+  exercise/             # Exercise cards, filters, badges
+  playground/           # Code editor, statement renderer, output panel
+  dataset/              # Dataset preview table and metadata
+  layout/               # Navbar, page header
+hooks/                  # useExercises, useDataset, useEditor
+lib/
+  types.ts              # All domain types
+  exercises.ts          # Exercise loading and filtering
+  datasets.ts           # HuggingFace API integration
+  constants.ts
+data/exercises/         # Static JSON — one file per exercise + index.json
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Adding an exercise
+
+Exercises are JSON files in `data/exercises/`. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full format and process.
+
+---
+
+## Roadmap
+
+See [ROADMAP.md](./ROADMAP.md) for the full plan. Short version:
+
+| Version | Focus |
+|---------|-------|
+| v0.1 | Exercise list + playground + dataset preview |
+| v0.2 | In-browser execution (Python via Pyodide, SQL via sql.js) |
+| v0.3 | Dataset inspector, hints, export |
+| v0.4 | Community contributions, i18n, AI feedback |
+| v1.0 | Optional backend, self-hosted, multi-tenant |
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md).
