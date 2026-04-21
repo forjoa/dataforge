@@ -21,6 +21,17 @@ export interface DatasetMeta {
   url: string
 }
 
+export interface TestCase {
+  /** e.g. "task-1" */
+  id: string
+  /** e.g. "Task 1" */
+  task: string
+  /** Short description of what to verify */
+  description: string
+  /** Expected output as a formatted string the user can compare against */
+  expectedOutput: string
+}
+
 export interface Exercise {
   id: string
   title: string
@@ -38,6 +49,8 @@ export interface Exercise {
   starterCode: Partial<Record<Language, string>>
   /** Progressive hints — reveal one at a time */
   hints?: string[]
+  /** Test cases with expected outputs for verification */
+  tests?: TestCase[]
   /** Optional — may not be present in public JSON */
   solution?: string
   createdAt: string

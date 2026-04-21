@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to DataForge are documented here.
+Versioning follows [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH.
+
+- **MAJOR**: breaking changes to the exercise format, API, or core architecture
+- **MINOR**: new features, new exercises, new pages, new components
+- **PATCH**: bug fixes, style corrections, copy edits, dependency updates
+
+---
+
+## [0.1.1] — 2026-04-20
+
+### Added
+- Solution verification panel in the playground — each exercise now exposes test cases with expected outputs, accessible via a collapsible "Verify" panel below the code editor
+- `TestCase` type in `lib/types.ts` and `tests` field on the `Exercise` interface
+- All 6 exercises updated with task-by-task expected outputs
+
+---
+
+## [0.1.0] — 2026-04-20
+
+### Added
+- Initial MVP release
+- Next.js 15 + shadcn + Bebas Neue / Geist Mono design system (B&W)
+- Sidebar navigation + responsive layout
+- Exercise list page with filters (difficulty, language, dataset source, tags)
+- `ExerciseCard` component with dataset link, difficulty badge, and tag chips
+- Individual playground page: split-panel layout (statement + dataset | Monaco editor)
+- Monaco Editor with custom B&W theme (`dataforge-light`)
+- `DatasetPreview` — scrollable table showing first N rows from HuggingFace Datasets API
+- Static exercise JSON data layer (6 exercises: Titanic, Iris, Wine Quality, House Prices, Sentiment140, Energy Time Series)
+- HuggingFace Datasets API integration (client-side fetch with Zod validation)
+- Shareable playground URLs via Next.js dynamic routes (`/exercises/[id]`)
+- Responsive: playground collapses to tabs on mobile/tablet

@@ -29,5 +29,37 @@
     "For task 5, `value_counts(normalize=True)` on a filtered DataFrame can quickly give you the proportion — but `groupby().mean()` is cleaner here."
   ],
   "createdAt": "2026-04-20T00:00:00.000Z",
-  "updatedAt": "2026-04-20T00:00:00.000Z"
+  "updatedAt": "2026-04-20T00:00:00.000Z",
+  "tests": [
+    {
+      "id": "task-1",
+      "task": "Task 1",
+      "description": "Survival rate by passenger class (Pclass). Check that Pclass 1 has the highest rate.",
+      "expectedOutput": "Pclass  survival_rate\n1       0.6296\n2       0.4728\n3       0.2424"
+    },
+    {
+      "id": "task-2",
+      "task": "Task 2",
+      "description": "Overall survival rate by gender. Female rate / male rate should be ~3.9x.",
+      "expectedOutput": "Sex\nfemale    0.7420\nmale      0.1889\n\nRatio (female/male): ~3.93"
+    },
+    {
+      "id": "task-3",
+      "task": "Task 3",
+      "description": "Average age of survivors vs non-survivors. Survival rate for passengers under 18.",
+      "expectedOutput": "Avg age — survivors: 28.34\nAvg age — non-survivors: 30.63\n\nUnder-18 survival rate: 0.5397"
+    },
+    {
+      "id": "task-4",
+      "task": "Task 4",
+      "description": "Median fare for survivors vs non-survivors.",
+      "expectedOutput": "Survived\n0    10.50\n1    26.00\nName: Fare, dtype: float64"
+    },
+    {
+      "id": "task-5",
+      "task": "Task 5",
+      "description": "Survival rate by embarkation port. Port C (Cherbourg) has the best rate.",
+      "expectedOutput": "Embarked\nC    0.5536\nQ    0.3896\nS    0.3369"
+    }
+  ]
 }

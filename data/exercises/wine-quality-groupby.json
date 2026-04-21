@@ -29,5 +29,37 @@
     "For task 5: Create the ratio column first, then `df.groupby('quality')['acidity_ratio'].mean().sort_index()`."
   ],
   "createdAt": "2026-04-20T00:00:00.000Z",
-  "updatedAt": "2026-04-20T00:00:00.000Z"
+  "updatedAt": "2026-04-20T00:00:00.000Z",
+  "tests": [
+    {
+      "id": "task-1",
+      "task": "Task 1",
+      "description": "Quality distribution and % rated 7 or above.",
+      "expectedOutput": "quality  count\n3         10\n4         53\n5        681\n6        638\n7        199\n8         18\n\nRated 7+: ~13.57% of wines"
+    },
+    {
+      "id": "task-2",
+      "task": "Task 2",
+      "description": "Strongest positive and negative correlation with quality.",
+      "expectedOutput": "Strongest positive: alcohol (~0.476)\nStrongest negative: volatile acidity (~-0.391)"
+    },
+    {
+      "id": "task-3",
+      "task": "Task 3",
+      "description": "Mean alcohol per quality group. Higher quality = higher alcohol (generally).",
+      "expectedOutput": "quality  alcohol\n3        9.955\n4        10.180\n5        10.170\n6        10.630\n7        11.466\n8        12.094"
+    },
+    {
+      "id": "task-4",
+      "task": "Task 4",
+      "description": "Mean values by quality_class (high ≥ 7 / low < 7). Top 2 differentiating features.",
+      "expectedOutput": "Top differentiating features:\n1. alcohol (high: 11.52 vs low: 10.21)\n2. volatile acidity (high: 0.405 vs low: 0.531)"
+    },
+    {
+      "id": "task-5",
+      "task": "Task 5",
+      "description": "Acidity ratio (volatile/fixed) per quality group.",
+      "expectedOutput": "quality  acidity_ratio\n3        0.0700\n4        0.0579\n5        0.0556\n6        0.0487\n7        0.0409\n8        0.0372\n\nHigh-quality wines have lower acidity ratio."
+    }
+  ]
 }

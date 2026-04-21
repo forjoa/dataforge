@@ -29,5 +29,37 @@
     "For task 5: `df.isnull().sum() / len(df) * 100` gives you the missing percentage per column. Sort descending to find the worst offenders."
   ],
   "createdAt": "2026-04-20T00:00:00.000Z",
-  "updatedAt": "2026-04-20T00:00:00.000Z"
+  "updatedAt": "2026-04-20T00:00:00.000Z",
+  "tests": [
+    {
+      "id": "task-1",
+      "task": "Task 1",
+      "description": "IQR outlier count on SalePrice. Expect ~115–130 outliers.",
+      "expectedOutput": "Q1: $129,500  Q3: $213,500  IQR: $84,000\nLower fence: $3,500  Upper fence: $339,500\nIQR outliers: ~127 properties"
+    },
+    {
+      "id": "task-2",
+      "task": "Task 2",
+      "description": "Z-score outliers (|z| > 3) on SalePrice vs IQR method.",
+      "expectedOutput": "Z-score outliers: ~10–15 properties\nIQR method is more sensitive (catches more extreme values)\nThe two sets largely overlap at the high end"
+    },
+    {
+      "id": "task-3",
+      "task": "Task 3",
+      "description": "Properties outlier in BOTH SalePrice and GrLivArea.",
+      "expectedOutput": "~5–10 properties are outliers in both dimensions\nThese typically have GrLivArea > 4,000 sq ft with unusually low prices — likely data entry errors"
+    },
+    {
+      "id": "task-4",
+      "task": "Task 4",
+      "description": "IQR outliers distributed by Neighborhood.",
+      "expectedOutput": "Top neighborhoods with outliers:\nNorthRidge (NridgHt): ~20+\nStone Bridge (StoneBr): ~15+\nOther upscale neighborhoods account for most outliers"
+    },
+    {
+      "id": "task-5",
+      "task": "Task 5",
+      "description": "Columns with > 30% missing values. Should be dropped before modeling.",
+      "expectedOutput": "Columns > 30% missing:\n- Alley:     ~93.2%\n- PoolQC:    ~99.5%\n- Fence:     ~80.4%\n- MiscFeature: ~96.4%\n\nThese 4 columns should be dropped or treated as categorical 'None'."
+    }
+  ]
 }

@@ -29,5 +29,37 @@
     "For task 5: After computing daily totals, use `.rolling(window=7).mean()` to get a 7-day rolling average."
   ],
   "createdAt": "2026-04-20T00:00:00.000Z",
-  "updatedAt": "2026-04-20T00:00:00.000Z"
+  "updatedAt": "2026-04-20T00:00:00.000Z",
+  "tests": [
+    {
+      "id": "task-1",
+      "task": "Task 1",
+      "description": "Datetime parsed and set as index. Frequency check.",
+      "expectedOutput": "Inferred frequency: 'H' (hourly)\nIndex dtype: datetime64[ns]\nNo duplicate timestamps expected"
+    },
+    {
+      "id": "task-2",
+      "task": "Task 2",
+      "description": "Daily resampling — day with highest total demand.",
+      "expectedOutput": "daily.columns: ['sum', 'mean']\nPeak consumption day: varies by region/year\nExpect a winter weekday with peak demand"
+    },
+    {
+      "id": "task-3",
+      "task": "Task 3",
+      "description": "Average hourly consumption by day of week.",
+      "expectedOutput": "Weekdays (Mon–Fri): consistently higher consumption\nSaturday / Sunday: ~10–20% lower than peak weekday\nClear weekday vs weekend pattern expected"
+    },
+    {
+      "id": "task-4",
+      "task": "Task 4",
+      "description": "Monthly total consumption DataFrame.",
+      "expectedOutput": "monthly.index: DatetimeIndex (monthly freq 'MS' or 'M')\nmonthly.columns: ['total_kwh'] or similar\nWinter months (Dec–Feb) should show highest totals"
+    },
+    {
+      "id": "task-5",
+      "task": "Task 5",
+      "description": "7-day rolling average on daily data, first 30 rows.",
+      "expectedOutput": "First 6 rows: rolling_avg = NaN (window not yet full)\nRow 7+: smoothed values averaging out weekday/weekend noise\nColumn added: 'rolling_7d' or similar"
+    }
+  ]
 }

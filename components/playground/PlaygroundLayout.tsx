@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { Exercise } from '@/lib/types'
 import { ExerciseStatement } from './ExerciseStatement'
 import { CodeEditor } from './CodeEditor'
+import { VerificationPanel } from './VerificationPanel'
 import { DatasetCard } from '@/components/dataset/DatasetCard'
 import { useEditor } from '@/hooks/useEditor'
 import { DifficultyBadge, TagBadge } from '@/components/exercise/ExerciseBadge'
@@ -26,6 +27,7 @@ export function PlaygroundLayout({ exercise }: PlaygroundLayoutProps) {
 
   // Track which left panel tab is active: statement or dataset
   const [leftTab, setLeftTab] = useState<'statement' | 'dataset'>('statement')
+  const [verifyOpen, setVerifyOpen] = useState(false)
 
   return (
     <div className="flex h-[calc(100vh-3rem)] mt-12">
@@ -85,15 +87,24 @@ export function PlaygroundLayout({ exercise }: PlaygroundLayoutProps) {
       </div>
 
       {/* Right panel — 60% */}
-      <div className="flex-1 overflow-hidden">
-        <CodeEditor
-          code={code}
-          language={language}
-          availableLanguages={exercise.languages}
-          onChange={setCode}
-          onLanguageChange={setLanguage}
-          onReset={resetCode}
-        />
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex-1 overflow-hidden">
+          <CodeEditor
+            code={code}
+            language={language}
+            availableLanguages={exercise.languages}
+            onChange={setCode}
+            onLanguageChange={setLanguage}
+            onReset={resetCode}
+          />
+        </div>
+        {exercise.tests && exercise.tests.length > 0 && (
+          <VerificationPanel
+            tests={exercise.tests}
+            isOpen={verifyOpen}
+            onToggle={() => setVerifyOpen((v) => !v)}
+          />
+        )}
       </div>
     </div>
   )

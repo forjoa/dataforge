@@ -1,23 +1,24 @@
 # TODO — DataForge
 
 > Última actualización: 2026-04-20
-> Fase actual: MVP v0.1
+> Fase actual: MVP v0.1 → patch v0.1.1
 
 ## EN PROGRESO
-- [ ] (vacío al inicio, se llena durante el desarrollo)
+(vacío — ver CHANGELOG.md para trabajo reciente completado)
 
 ## PENDIENTE — MVP (v0.1)
-- [ ] Setup inicial: Next.js 15 + shadcn + fuentes + tema B&W
-- [ ] Layout base: sidebar de navegación + área principal
-- [ ] Página: listado de ejercicios con filtros por dataset/categoría/dificultad
-- [ ] Componente: ExerciseCard con dataset vinculado, título, dificultad, tags
-- [ ] Página: playground — split view (enunciado izquierda, editor derecha)
-- [ ] Componente: CodeEditor (Monaco Editor integrado, tema B&W custom)
-- [ ] Componente: DatasetPreview — tabla scrollable con primeras N filas del dataset
-- [ ] Data layer: ejercicios en JSON estático local (sin DB)
-- [ ] Data layer: datasets descargables desde HuggingFace Datasets API (client-side)
-- [ ] Estado global: ejercicio seleccionado, dataset activo
-- [ ] Responsive: funcional en tablet (playground colapsa a tabs en mobile)
+- [x] Setup inicial: Next.js 15 + shadcn + fuentes + tema B&W
+- [x] Layout base: sidebar de navegación + área principal
+- [x] Página: listado de ejercicios con filtros por dataset/categoría/dificultad
+- [x] Componente: ExerciseCard con dataset vinculado, título, dificultad, tags
+- [x] Página: playground — split view (enunciado izquierda, editor derecha)
+- [x] Componente: CodeEditor (Monaco Editor integrado, tema B&W custom)
+- [x] Componente: DatasetPreview — tabla scrollable con primeras N filas del dataset
+- [x] Data layer: ejercicios en JSON estático local (sin DB)
+- [x] Data layer: datasets descargables desde HuggingFace Datasets API (client-side)
+- [x] Estado global: ejercicio seleccionado, dataset activo
+- [x] Responsive: funcional en tablet (playground colapsa a tabs en mobile)
+- [x] Verification panel: test cases with expected outputs per exercise task
 
 ## PENDIENTE — v0.2
 - [ ] Sistema de filtros avanzados (multi-tag, rango de dificultad, tamaño de dataset)
