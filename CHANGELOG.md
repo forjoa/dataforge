@@ -9,6 +9,15 @@ Versioning follows [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH
 
 ---
 
+## [0.1.2] — 2026-12-03
+
+### Fixed
+- The exercise list renders on the first paint: `useExercises` reads the bundled index during render instead of in an effect, which also fixes the `react-hooks/set-state-in-effect` lint error
+- `package-lock.json` was out of sync with `package.json` (monaco-editor), which made `npm ci` fail
+
+### Added
+- GitHub Actions CI: lint, typecheck and production build on every push and pull request
+
 ## [0.1.1] — 2026-04-20
 
 ### Added

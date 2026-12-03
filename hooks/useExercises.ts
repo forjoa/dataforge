@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import type { ExerciseSummary, ExerciseFilters } from '@/lib/types'
 import { getExerciseSummaries, filterExercises } from '@/lib/exercises'
 
@@ -13,21 +13,19 @@ interface UseExercisesReturn {
 
 /**
  * Hook for loading and filtering the exercise list.
- * Fetches the exercise index once on mount and applies filters reactively.
+ * Reads the bundled exercise index once and applies filters reactively.
  */
 export function useExercises(filters: ExerciseFilters): UseExercisesReturn {
-  const [exercises, setExercises] = useState<ExerciseSummary[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
+  // The exercise index is bundled and read synchronously, so it is computed once
+  // during render instead of in an effect (no empty first paint, no cascading render)
+  const { exercises, error } = useMemo(() => {
     try {
-      const data = getExerciseSummaries()
-      setExercises(data)
+      return { exercises: getExerciseSummaries(), error: null }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load exercises')
-    } finally {
-      setIsLoading(false)
+      return {
+        exercises: [] as ExerciseSummary[],
+        error: err instanceof Error ? err.message : 'Failed to load exercises',
+      }
     }
   }, [])
 
@@ -36,5 +34,5 @@ export function useExercises(filters: ExerciseFilters): UseExercisesReturn {
     [exercises, filters],
   )
 
-  return { exercises, filteredExercises, isLoading, error }
+  return { exercises, filteredExercises, isLoading: false, error }
 }

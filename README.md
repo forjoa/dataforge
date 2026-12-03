@@ -1,5 +1,7 @@
 # DataForge
 
+[![CI](https://github.com/forjoa/dataforge/actions/workflows/ci.yml/badge.svg)](https://github.com/forjoa/dataforge/actions/workflows/ci.yml)
+
 An open source platform for exploring real datasets and solving data challenges in an integrated code playground — directly in the browser. No setup, no backend, no account required.
 
 Pick an exercise, read the dataset, write your code.
