@@ -1,11 +1,11 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { DatasetMeta, DatasetPayload, RunnerEvent, RunnerRequest, RunState } from '@/lib/types'
+import type { DatasetMeta, DatasetPayload, RunnerEvent, RunnerRequest, RunState, TestCase } from '@/lib/types'
 import { fetchDatasetForRun } from '@/lib/datasets'
 import { MAX_OUTPUT_CHARS, PYTHON_WORKER_URL } from '@/lib/constants'
 
-const IDLE: RunState = { status: 'idle', stage: null, stdout: '', error: null, durationMs: null }
+const IDLE: RunState = { status: 'idle', stage: null, stdout: '', error: null, durationMs: null, checks: null }
 
 /** Downloads are shared by every playground on the page, and survive a worker restart */
 const downloads = new Map<string, Promise<DatasetPayload>>()
@@ -44,10 +44,12 @@ interface UsePythonRunnerReturn {
  * Runs exercise code in the browser: Python (Pyodide + pandas) in a Web Worker, with the
  * exercise dataset pre-loaded as `df`. The first run downloads Python and the dataset; later
  * runs reuse both.
+ * After a successful run, each test case's `check` is evaluated against the learner's variables.
  * @param dataset - The exercise dataset to expose as `df`
+ * @param tests - The exercise's test cases; those with a `check` are graded after each run
  * @returns The run state and the run/stop/clear actions
  */
-export function usePythonRunner(dataset: DatasetMeta): UsePythonRunnerReturn {
+export function usePythonRunner(dataset: DatasetMeta, tests: TestCase[] = []): UsePythonRunnerReturn {
   const [state, setState] = useState<RunState>(IDLE)
   const workerRef = useRef<Worker | null>(null)
   const loadedRef = useRef<Set<string>>(new Set())
@@ -74,6 +76,7 @@ export function usePythonRunner(dataset: DatasetMeta): UsePythonRunnerReturn {
           stage: null,
           error: message.error,
           durationMs: message.durationMs,
+          checks: message.checks,
         }))
         break
     }
@@ -111,13 +114,22 @@ export function usePythonRunner(dataset: DatasetMeta): UsePythonRunnerReturn {
         stdout: '',
         error: null,
         durationMs: null,
+        checks: null,
       })
       // Start Python while the dataset downloads
       worker.postMessage({ type: 'boot' } satisfies RunnerRequest)
 
       const send = (payload?: DatasetPayload) => {
         if (id !== runIdRef.current) return // a newer run or a stop superseded this one
-        const request: RunnerRequest = { type: 'run', id, code, datasetKey: dataset.sourceId, dataset: payload }
+        const checks = tests.flatMap((t) => (t.check ? [{ id: t.id, code: t.check }] : []))
+        const request: RunnerRequest = {
+          type: 'run',
+          id,
+          code,
+          datasetKey: dataset.sourceId,
+          dataset: payload,
+          checks,
+        }
         worker.postMessage(request)
       }
 
@@ -134,10 +146,11 @@ export function usePythonRunner(dataset: DatasetMeta): UsePythonRunnerReturn {
           stdout: '',
           error: `Could not load the dataset: ${err instanceof Error ? err.message : String(err)}`,
           durationMs: performance.now() - started,
+          checks: null,
         })
       })
     },
-    [dataset, getWorker],
+    [dataset, tests, getWorker],
   )
 
   const stop = useCallback(() => {

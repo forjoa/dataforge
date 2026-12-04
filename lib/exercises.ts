@@ -24,6 +24,14 @@ const DatasetMetaSchema = z.object({
   sampleRows: z.number().int().positive().optional(),
 })
 
+const TestCaseSchema = z.object({
+  id: z.string(),
+  task: z.string(),
+  description: z.string(),
+  expectedOutput: z.string(),
+  check: z.string().optional(),
+})
+
 const ExerciseSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -41,6 +49,7 @@ const ExerciseSchema = z.object({
     javascript: z.string().optional(),
   }),
   hints: z.array(z.string()).optional(),
+  tests: z.array(TestCaseSchema).optional(),
   solution: z.string().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),

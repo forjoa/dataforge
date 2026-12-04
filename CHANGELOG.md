@@ -9,6 +9,16 @@ Versioning follows [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH
 
 ---
 
+## [0.4.0] — 2026-12-04
+
+### Added
+- **Automatic grading**: after each run, every task is checked against the variables your code defined and marked Pass / Not yet (with the reason) / To do; the Verify header shows "3/5 passed". Checks accept reasonable variations (percentages or fractions, Series or one-column DataFrame)
+- Reference solutions (`scripts/solutions/`) and `scripts/verify-checks.py`, which proves on the real datasets that every solution passes all its checks and the starter code passes none
+
+### Fixed
+- The Verify panel never appeared: the exercise schema dropped the `tests` field when parsing
+- Iris exercise used column names that do not exist in its dataset (`sepal length (cm)`, `target`); it now uses the real ones (`SepalLengthCm` … `Species`), and the expected outputs for tasks 2 and 4 were wrong (setosa petal width is the *most* variable feature, CV 0.439)
+
 ## [0.3.0] — 2026-12-04
 
 ### Added

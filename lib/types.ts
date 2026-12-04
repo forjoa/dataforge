@@ -35,6 +35,19 @@ export interface TestCase {
   description: string
   /** Expected output as a formatted string the user can compare against */
   expectedOutput: string
+  /**
+   * Python run after the learner's code, in the same namespace; raises AssertionError with a
+   * learner-facing message when the answer is wrong. Helpers: public/workers/check_helpers.py
+   */
+  check?: string
+}
+
+/** Outcome of one task's check after a run */
+export interface CheckResult {
+  id: string
+  /** todo: a variable the check needs is not defined yet */
+  status: 'pass' | 'fail' | 'todo'
+  message: string | null
 }
 
 export interface Exercise {
@@ -107,6 +120,8 @@ export interface RunState {
   /** Python traceback (user frames only) or a loading error */
   error: string | null
   durationMs: number | null
+  /** Task checks from the last successful run; null when the code failed or has no checks */
+  checks: CheckResult[] | null
 }
 
 /** Dataset bytes handed to the Python worker: whole Parquet files, or sampled rows */
@@ -117,11 +132,25 @@ export type DatasetPayload =
 /** Messages from the page to public/workers/python-runner.js */
 export type RunnerRequest =
   | { type: 'boot' }
-  | { type: 'run'; id: number; code: string; datasetKey: string; dataset?: DatasetPayload }
+  | {
+      type: 'run'
+      id: number
+      code: string
+      datasetKey: string
+      dataset?: DatasetPayload
+      checks?: { id: string; code: string }[]
+    }
 
 /** Messages from the worker back to the page */
 export type RunnerEvent =
   | { type: 'stage'; stage: string }
   | { type: 'ready' }
   | { type: 'stdout'; id: number; text: string }
-  | { type: 'done'; id: number; error: string | null; durationMs: number; datasetLoaded: boolean }
+  | {
+      type: 'done'
+      id: number
+      error: string | null
+      durationMs: number
+      datasetLoaded: boolean
+      checks: CheckResult[] | null
+    }

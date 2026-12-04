@@ -46,31 +46,36 @@
       "id": "task-1",
       "task": "Task 1",
       "description": "Datetime parsed and set as index. Frequency check.",
-      "expectedOutput": "185,280 rows = 46,320 hours × 4 subsystems\nAfter summing per hour: inferred frequency 'h' (hourly), no duplicate timestamps\nRange: 2020-01-01 00:00 → 2025-04-13 23:00"
+      "expectedOutput": "185,280 rows = 46,320 hours × 4 subsystems\nAfter summing per hour: inferred frequency 'h' (hourly), no duplicate timestamps\nRange: 2020-01-01 00:00 → 2025-04-13 23:00",
+      "check": "assert isinstance(national.index, pd.DatetimeIndex), '`national` should be indexed by timestamp'\nassert len(national) == 46320, f'Summing the four subsystems per hour gives 46,320 hours; `national` has {len(national):,}'"
     },
     {
       "id": "task-2",
       "task": "Task 2",
       "description": "Daily resampling — day with highest total demand.",
-      "expectedOutput": "daily.columns: ['sum', 'mean']\nPeak day: 2025-02-26 (≈2,301,138 MWh) — a late-summer heatwave weekday"
+      "expectedOutput": "daily.columns: ['sum', 'mean']\nPeak day: 2025-02-26 (≈2,301,138 MWh) — a late-summer heatwave weekday",
+      "check": "assert {'sum', 'mean'} <= set(daily.columns), \"`daily` should have 'sum' and 'mean' columns\"\npeak = daily['sum'].idxmax()\nassert str(peak)[:10] == '2025-02-26', f'The peak day is 2025-02-26, got {peak}'"
     },
     {
       "id": "task-3",
       "task": "Task 3",
       "description": "Average hourly consumption by day of week.",
-      "expectedOutput": "Average national load by day (MW):\nThursday 74,422 · Wednesday 74,409 · Tuesday 74,188 · Friday 73,761 · Monday 72,483\nSaturday 68,197 · Sunday 62,766 → Sunday is ~16% below the weekday peak"
+      "expectedOutput": "Average national load by day (MW):\nThursday 74,422 · Wednesday 74,409 · Tuesday 74,188 · Friday 73,761 · Monday 72,483\nSaturday 68,197 · Sunday 62,766 → Sunday is ~16% below the weekday peak",
+      "check": "s = series(dow_pattern, 'dow_pattern')\nlowest = str(s.idxmin())\nassert lowest in ('Sunday', '6'), f'Sunday should be the lowest day, got {lowest}'\nassert len(s) == 7, '`dow_pattern` should have one value per day of the week'"
     },
     {
       "id": "task-4",
       "task": "Task 4",
       "description": "Monthly total consumption DataFrame.",
-      "expectedOutput": "monthly.index: DatetimeIndex (freq 'MS')\nHighest months on average: March, January, December — Brazil's summer (southern hemisphere), when air-conditioning drives demand"
+      "expectedOutput": "monthly.index: DatetimeIndex (freq 'MS')\nHighest months on average: March, January, December — Brazil's summer (southern hemisphere), when air-conditioning drives demand",
+      "check": "assert isinstance(monthly.index, pd.DatetimeIndex), '`monthly` should be indexed by month'\nassert len(monthly) == 64, f'January 2020 to April 2025 is 64 months; `monthly` has {len(monthly)}'"
     },
     {
       "id": "task-5",
       "task": "Task 5",
       "description": "7-day rolling average on daily data, first 30 rows.",
-      "expectedOutput": "First 6 rows: rolling_7d = NaN (window not yet full)\nFrom row 7: smoothed values without the weekday/weekend sawtooth"
+      "expectedOutput": "First 6 rows: rolling_7d = NaN (window not yet full)\nFrom row 7: smoothed values without the weekday/weekend sawtooth",
+      "check": "assert 'rolling_7d' in daily.columns, \"Add a 'rolling_7d' column to `daily`\"\nr = daily['rolling_7d']\nassert r.iloc[:6].isna().all() and r.iloc[6:].notna().all(), 'A 7-day window: the first 6 values are NaN, the rest are numbers'"
     }
   ]
 }

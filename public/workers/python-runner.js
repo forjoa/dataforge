@@ -7,7 +7,7 @@
  * Protocol (typed in lib/types.ts as RunnerRequest / RunnerEvent):
  *   in:  { type: 'boot' } | { type: 'run', id, code, datasetKey, dataset? }
  *   out: { type: 'stage', stage } | { type: 'ready' } | { type: 'stdout', id, text }
- *        | { type: 'done', id, error, durationMs, datasetLoaded }
+ *        | { type: 'done', id, error, durationMs, datasetLoaded, checks }
  *
  * `dataset` is only sent the first time a dataset is used; the worker keeps the loaded
  * DataFrame and gives every run a fresh copy as `df`, so runs never leak state into each other.
@@ -16,6 +16,7 @@ const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/'
 
 const HARNESS = `
 import ast, json, linecache, sys, traceback
+from check_helpers import run_checks
 import numpy as np
 import pandas as pd
 
@@ -35,7 +36,7 @@ def _load_dataset(key, paths, records_json):
     shape = _datasets[key].shape
     return f"{shape[0]:,} rows x {shape[1]} columns"
 
-def _run(code, key):
+def _run(code, key, checks_json):
     linecache.cache[_FILENAME] = (len(code), None, code.splitlines(True), _FILENAME)
     scope = {"__name__": "__main__", "pd": pd, "np": np, "df": _datasets[key].copy()}
     try:
@@ -49,14 +50,17 @@ def _run(code, key):
             value = eval(compile(last, _FILENAME, "eval"), scope)
             if value is not None:
                 print(repr(value))
-        return None
+        sys.stdout.flush()
+        checks = json.loads(checks_json)
+        results = run_checks(checks, scope) if checks else None
+        return json.dumps({"error": None, "checks": results})
     except BaseException as exc:
         # Library internals are noise for learners: drop chained exceptions and non-user frames
         report = traceback.TracebackException.from_exception(exc)
         report.stack = traceback.StackSummary.from_list(
             [frame for frame in report.stack if frame.filename == _FILENAME]
         )
-        return "".join(report.format(chain=False))
+        return json.dumps({"error": "".join(report.format(chain=False)), "checks": None})
     finally:
         sys.stdout.flush()
 `
@@ -78,6 +82,12 @@ function boot() {
       await pyodide.loadPackage(['pandas', 'pyarrow'])
       pyodide.setStdout({ batched: (text) => post({ type: 'stdout', id: currentRunId, text: text + '\n' }) })
       pyodide.setStderr({ batched: (text) => post({ type: 'stdout', id: currentRunId, text: text + '\n' }) })
+      // Check helpers are shared with scripts/verify-checks.py
+      const helpers = await fetch(new URL('check_helpers.py', self.location.href)).then((r) => {
+        if (!r.ok) throw new Error(`check helpers: HTTP ${r.status}`)
+        return r.text()
+      })
+      pyodide.FS.writeFile('/home/pyodide/check_helpers.py', helpers)
       pyodide.runPython(HARNESS)
       post({ type: 'ready' })
       return pyodide
@@ -113,11 +123,18 @@ function loadDataset(pyodide, key, dataset) {
 
 const loadedDatasets = new Set()
 
-async function run({ id, code, datasetKey, dataset }) {
+async function run({ id, code, datasetKey, dataset, checks }) {
   const started = performance.now()
   currentRunId = id
-  const done = (error) =>
-    post({ type: 'done', id, error, durationMs: performance.now() - started, datasetLoaded: loadedDatasets.has(datasetKey) })
+  const done = (error, checkResults = null) =>
+    post({
+      type: 'done',
+      id,
+      error,
+      checks: checkResults,
+      durationMs: performance.now() - started,
+      datasetLoaded: loadedDatasets.has(datasetKey),
+    })
   try {
     const pyodide = await boot()
     if (dataset) {
@@ -130,13 +147,13 @@ async function run({ id, code, datasetKey, dataset }) {
     }
     post({ type: 'stage', stage: 'Running' })
     const runPython = pyodide.globals.get('_run')
-    let error
+    let outcome
     try {
-      error = runPython(code, datasetKey)
+      outcome = JSON.parse(runPython(code, datasetKey, JSON.stringify(checks ?? [])))
     } finally {
       runPython.destroy()
     }
-    done(error ?? null)
+    done(outcome.error, outcome.checks)
   } catch (err) {
     done(`Could not run your code: ${err instanceof Error ? err.message : String(err)}`)
   }

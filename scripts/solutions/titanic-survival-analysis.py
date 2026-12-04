@@ -1,0 +1,5 @@
+survival_by_class = df.groupby("Pclass")["Survived"].mean()
+survival_by_gender = df.groupby("Sex")["Survived"].mean()
+age_analysis = df.groupby("Survived")["Age"].mean()
+fare_analysis = df.groupby("Survived")["Fare"].median()
+survival_by_port = df.groupby("Embarked")["Survived"].mean()

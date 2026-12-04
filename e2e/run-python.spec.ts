@@ -80,3 +80,23 @@ test('keeps edited code across reloads until Reset', async ({ page }) => {
   await page.locator('.monaco-editor').first().waitFor()
   await expect(page.locator('.monaco-editor .view-lines')).toContainText('import pandas as pd')
 })
+
+test('grades each task after a run', async ({ page }) => {
+  await mockHuggingFace(page)
+  await page.goto('/exercises/titanic-survival-analysis')
+  await setCode(
+    page,
+    [
+      "survival_by_class = df.groupby('Pclass')['Survived'].mean()",
+      "survival_by_gender = df.groupby('Sex')['Survived'].mean() * 100  # percentages are fine too",
+      "age_analysis = df.groupby('Survived')['Age'].median()  # wrong: the task asks for the mean",
+    ].join('\n'),
+  )
+  await page.getByRole('button', { name: /Run code/ }).click()
+  const verify = page.getByRole('button', { name: /Verify/ })
+  await expect(verify).toContainText('2/5 passed')
+  await verify.click()
+  await expect(page.getByText('Average age of survivors: got 28, expected about 28.34')).toBeVisible()
+  await expect(page.getByText('Define `fare_analysis` to check this task')).toBeVisible()
+  await expect(page.getByText('✓ Pass')).toHaveCount(2)
+})

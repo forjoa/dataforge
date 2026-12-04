@@ -46,31 +46,36 @@
       "id": "task-1",
       "task": "Task 1",
       "description": "Quality distribution and % rated 7 or above.",
-      "expectedOutput": "quality  count\n3         10\n4         53\n5        681\n6        638\n7        199\n8         18\n\nRated 7+: ~13.57% of wines"
+      "expectedOutput": "quality  count\n3         10\n4         53\n5        681\n6        638\n7        199\n8         18\n\nRated 7+: ~13.57% of wines",
+      "check": "s = series(quality_dist, 'quality_dist')\nnear(at(s, 5, 'quality_dist'), 681, 0, 'Wines rated 5')\nnear(at(s, 6, 'quality_dist'), 638, 0, 'Wines rated 6')\nrate(high_quality_pct, 0.1357, 'Share of wines rated 7+')"
     },
     {
       "id": "task-2",
       "task": "Task 2",
       "description": "Strongest positive and negative correlation with quality.",
-      "expectedOutput": "Strongest positive: alcohol (~0.476)\nStrongest negative: volatile acidity (~-0.391)"
+      "expectedOutput": "Strongest positive: alcohol (~0.476)\nStrongest negative: volatile acidity (~-0.391)",
+      "check": "s = series(correlation_with_quality, 'correlation_with_quality')\nnear(at(s, 'alcohol', 'correlation_with_quality'), 0.476, 0.005, 'Correlation of alcohol with quality')\nnear(at(s, 'volatile acidity', 'correlation_with_quality'), -0.391, 0.005, 'Correlation of volatile acidity with quality')\nassert 'alcohol' in means_by_quality.columns, '`means_by_quality` should have one column per feature'"
     },
     {
       "id": "task-3",
       "task": "Task 3",
       "description": "Mean alcohol per quality group. Higher quality = higher alcohol (generally).",
-      "expectedOutput": "quality  alcohol\n3        9.955\n4        10.265\n5        9.900\n6        10.630\n7        11.466\n8        12.094"
+      "expectedOutput": "quality  alcohol\n3        9.955\n4        10.265\n5        9.900\n6        10.630\n7        11.466\n8        12.094",
+      "check": "s = series(alcohol_by_quality, 'alcohol_by_quality')\nfor q, want in [(3, 9.955), (5, 9.900), (8, 12.094)]:\n    near(at(s, q, 'alcohol_by_quality'), want, 0.005, f'Mean alcohol at quality {q}')"
     },
     {
       "id": "task-4",
       "task": "Task 4",
       "description": "Mean values by quality_class (high ≥ 7 / low < 7). Top 2 differentiating features.",
-      "expectedOutput": "Top differentiating features:\n1. alcohol (high: 11.52 vs low: 10.25)\n2. volatile acidity (high: 0.406 vs low: 0.547)"
+      "expectedOutput": "Top differentiating features:\n1. alcohol (high: 11.52 vs low: 10.25)\n2. volatile acidity (high: 0.406 vs low: 0.547)",
+      "check": "assert 'quality_class' in df.columns, \"Add a `quality_class` column to df\"\nassert (df['quality_class'] == 'high').sum() == 217, 'Wines rated 7 or more should be \\'high\\' (217 of them), the rest \\'low\\''\nnear(class_means.loc['high', 'alcohol'], 11.518, 0.005, 'Mean alcohol, high class')\nnear(class_means.loc['low', 'volatile acidity'], 0.547, 0.005, 'Mean volatile acidity, low class')"
     },
     {
       "id": "task-5",
       "task": "Task 5",
       "description": "Acidity ratio (volatile/fixed) per quality group.",
-      "expectedOutput": "quality  acidity_ratio\n3        0.1133\n4        0.0941\n5        0.0735\n6        0.0632\n7        0.0491\n8        0.0547\n\nThe ratio falls steadily from quality 3 to 7: better wines have relatively less volatile acidity."
+      "expectedOutput": "quality  acidity_ratio\n3        0.1133\n4        0.0941\n5        0.0735\n6        0.0632\n7        0.0491\n8        0.0547\n\nThe ratio falls steadily from quality 3 to 7: better wines have relatively less volatile acidity.",
+      "check": "s = series(acidity_by_quality, 'acidity_by_quality')\nnear(at(s, 3, 'acidity_by_quality'), 0.1133, 0.0005, 'Acidity ratio at quality 3')\nnear(at(s, 7, 'acidity_by_quality'), 0.0491, 0.0005, 'Acidity ratio at quality 7')"
     }
   ]
 }

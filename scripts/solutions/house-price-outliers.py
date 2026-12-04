@@ -1,0 +1,14 @@
+price = df["SalePrice"]
+Q1 = price.quantile(0.25)
+Q3 = price.quantile(0.75)
+IQR = Q3 - Q1
+iqr_outliers = df[(price < Q1 - 1.5 * IQR) | (price > Q3 + 1.5 * IQR)]
+z_scores = (price - price.mean()) / price.std()
+zscore_outliers = df[z_scores.abs() > 3]
+area = df["GrLivArea"]
+a1, a3 = area.quantile(0.25), area.quantile(0.75)
+area_outlier = (area < a1 - 1.5 * (a3 - a1)) | (area > a3 + 1.5 * (a3 - a1))
+both_outliers = df[df.index.isin(iqr_outliers.index) & area_outlier]
+outlier_neighborhoods = iqr_outliers["Neighborhood"].value_counts()
+missing_pct = df.isna().mean() * 100
+high_missing = missing_pct[missing_pct > 30].index.tolist()

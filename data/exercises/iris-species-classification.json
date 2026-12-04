@@ -4,8 +4,14 @@
   "slug": "iris-species-classification",
   "description": "Compute descriptive statistics and visualize feature distributions for the classic Iris dataset.",
   "difficulty": "beginner",
-  "tags": ["pandas", "statistics", "eda"],
-  "languages": ["python"],
+  "tags": [
+    "pandas",
+    "statistics",
+    "eda"
+  ],
+  "languages": [
+    "python"
+  ],
   "dataset": {
     "id": "iris",
     "name": "Iris",
@@ -13,15 +19,19 @@
     "sourceId": "scikit-learn/iris",
     "description": "The classic Iris flower dataset with 150 samples across 3 species and 4 measurements.",
     "rows": 150,
-    "columns": 5,
+    "columns": 6,
     "size": "5 KB",
-    "tags": ["tabular", "classification", "multiclass"],
+    "tags": [
+      "tabular",
+      "classification",
+      "multiclass"
+    ],
     "license": "CC0",
     "url": "https://huggingface.co/datasets/scikit-learn/iris"
   },
-  "statement": "## Iris Species: Descriptive Statistics\n\nThe Iris dataset contains measurements of 150 iris flowers across three species: *setosa*, *versicolor*, and *virginica*.\n\nEach sample has four features:\n- `sepal length (cm)`\n- `sepal width (cm)`  \n- `petal length (cm)`\n- `petal width (cm)`\n\n### Tasks\n\n1. **Summary statistics**: Use `describe()` grouped by species. Which species has the largest average petal length?\n\n2. **Feature spread**: For each feature, compute the coefficient of variation (standard deviation / mean) per species. Which feature is most consistent within a species?\n\n3. **Separability**: Find the feature that has the largest difference in means between *setosa* and *virginica*. This is often used as a proxy for linear separability.\n\n4. **Outlier check**: For each numeric feature, identify any values that fall more than 2 standard deviations from the species mean.\n\n5. **Correlation**: Compute the correlation matrix for the four numeric features (ignoring species). Which two features are most correlated?",
+  "statement": "## Iris Species: Descriptive Statistics\n\nThe Iris dataset contains measurements of 150 iris flowers across three species: *Iris-setosa*, *Iris-versicolor*, and *Iris-virginica* (the `Species` column).\n\nEach sample has four features, in centimetres:\n- `SepalLengthCm`\n- `SepalWidthCm`\n- `PetalLengthCm`\n- `PetalWidthCm`\n\n### Tasks\n\n1. **Summary statistics**: Use `describe()` grouped by species and store it in `summary`. Which species has the largest average petal length?\n\n2. **Feature spread**: For each feature, compute the coefficient of variation (standard deviation / mean) per species, as `cv` (rows: species, columns: features). Which feature is most consistent within a species — and which varies most?\n\n3. **Separability**: Find the feature with the largest difference in means between *setosa* and *virginica* (`separability`). This is often used as a proxy for linear separability.\n\n4. **Outlier check**: For each feature, count the values that fall more than 2 standard deviations from their species mean (`outliers`, one count per feature).\n\n5. **Correlation**: Compute the correlation matrix of the four features (`correlation`). Which two features are most correlated?\n",
   "starterCode": {
-    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df`\n# Columns: sepal length (cm), sepal width (cm), petal length (cm), petal width (cm), target\n# Note: 'target' is 0=setosa, 1=versicolor, 2=virginica\n\n# Task 1: Summary statistics per species\n# summary = ...\n\n# Task 2: Coefficient of variation per species and feature\n# cv = ...\n\n# Task 3: Feature with largest mean difference between setosa and virginica\n# separability = ...\n\n# Task 4: Outliers (> 2 std devs from species mean)\n# outliers = ...\n\n# Task 5: Correlation matrix\n# correlation = ...\n"
+    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df` (150 rows)\n# Columns: Id, SepalLengthCm, SepalWidthCm, PetalLengthCm, PetalWidthCm,\n#          Species ('Iris-setosa', 'Iris-versicolor', 'Iris-virginica')\nFEATURES = ['SepalLengthCm', 'SepalWidthCm', 'PetalLengthCm', 'PetalWidthCm']\n\n# Task 1: Summary statistics per species\n# summary = ...\n\n# Task 2: Coefficient of variation per species and feature (rows: species, columns: features)\n# cv = ...\n\n# Task 3: Feature with the largest mean difference between setosa and virginica\n# separability = ...\n\n# Task 4: Outliers per feature (> 2 std devs from the species mean), as counts per feature\n# outliers = ...\n\n# Task 5: Correlation matrix of the four features\n# correlation = ...\n"
   },
   "hints": [
     "For task 1, use `df.groupby('target').describe()` — but first map the target integers to species names with a dict.",
@@ -34,32 +44,37 @@
     {
       "id": "task-1",
       "task": "Task 1",
-      "description": "Largest average petal length by species. virginica wins.",
-      "expectedOutput": "target  petal length (cm)\n0       1.464  (setosa)\n1       4.260  (versicolor)\n2       5.552  (virginica)  ← largest"
+      "description": "Summary statistics per species; virginica has the longest petals.",
+      "expectedOutput": "Mean PetalLengthCm by species:\nIris-setosa       1.464\nIris-versicolor   4.260\nIris-virginica    5.552  ← largest",
+      "check": "assert isinstance(summary, pd.DataFrame) and len(summary) == 3, '`summary` should be a DataFrame with one row per species'"
     },
     {
       "id": "task-2",
       "task": "Task 2",
-      "description": "Coefficient of variation per feature per species. petal width is most consistent for setosa.",
-      "expectedOutput": "Most consistent feature within setosa:\npetal width (cm) — CV ≈ 0.133\n\n(sepal width (cm) CV ≈ 0.142 for versicolor)"
+      "description": "Coefficient of variation per species and feature.",
+      "expectedOutput": "Most consistent: SepalLengthCm in setosa (CV ≈ 0.070)\nMost variable:   PetalWidthCm in setosa (CV ≈ 0.439) — setosa petals are tiny, so small absolute differences are large relative ones",
+      "check": "near(cv.loc['Iris-setosa', 'PetalWidthCm'], 0.439, 0.005, 'CV of PetalWidthCm for setosa')\nnear(cv.loc['Iris-setosa', 'SepalLengthCm'], 0.070, 0.005, 'CV of SepalLengthCm for setosa')"
     },
     {
       "id": "task-3",
       "task": "Task 3",
       "description": "Feature with largest mean diff between setosa (target=0) and virginica (target=2).",
-      "expectedOutput": "petal length (cm)\nsetosa mean: 1.464\nvirginica mean: 5.552\ndifference: 4.088"
+      "expectedOutput": "PetalLengthCm\nsetosa mean: 1.464\nvirginica mean: 5.552\ndifference: 4.088",
+      "check": "name = separability if isinstance(separability, str) else series(separability, 'separability').idxmax()\nassert name == 'PetalLengthCm', f'The most separating feature is PetalLengthCm, got {name}'"
     },
     {
       "id": "task-4",
       "task": "Task 4",
-      "description": "Outliers (> 2 std devs from species mean) per feature. Expect 0–3 per feature.",
-      "expectedOutput": "sepal width (cm) has the most outliers (~4)\nAll other features: 0–2 outliers depending on species"
+      "description": "Values more than 2 std devs from their species mean, counted per feature.",
+      "expectedOutput": "Values > 2 std devs from their species mean:\nSepalLengthCm    6\nSepalWidthCm     8\nPetalLengthCm   10\nPetalWidthCm     4",
+      "check": "s = series(outliers, 'outliers')\nfor feature, want in [('SepalLengthCm', 6), ('SepalWidthCm', 8), ('PetalLengthCm', 10), ('PetalWidthCm', 4)]:\n    near(at(s, feature, 'outliers'), want, 0, f'Outliers in {feature}')"
     },
     {
       "id": "task-5",
       "task": "Task 5",
       "description": "Most correlated feature pair in the numeric correlation matrix.",
-      "expectedOutput": "petal length (cm) ↔ petal width (cm)\ncorrelation: ~0.963"
+      "expectedOutput": "PetalLengthCm ↔ PetalWidthCm\ncorrelation: ~0.963",
+      "check": "near(correlation.loc['PetalLengthCm', 'PetalWidthCm'], 0.963, 0.002, 'Correlation of PetalLengthCm and PetalWidthCm')"
     }
   ]
 }

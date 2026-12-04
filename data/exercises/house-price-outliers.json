@@ -46,31 +46,36 @@
       "id": "task-1",
       "task": "Task 1",
       "description": "IQR outlier count on SalePrice. Expect ~115–130 outliers.",
-      "expectedOutput": "Q1: $129,975  Q3: $214,000  IQR: $84,025\nLower fence: $3,937.50  Upper fence: $340,037.50\nIQR outliers: 61 properties (all above the upper fence)"
+      "expectedOutput": "Q1: $129,975  Q3: $214,000  IQR: $84,025\nLower fence: $3,937.50  Upper fence: $340,037.50\nIQR outliers: 61 properties (all above the upper fence)",
+      "check": "near(Q1, 129975, 1, 'Q1')\nnear(Q3, 214000, 1, 'Q3')\nnear(IQR, 84025, 1, 'IQR')\nassert count(iqr_outliers) == 61, f'Expected 61 IQR outliers, found {count(iqr_outliers)}'"
     },
     {
       "id": "task-2",
       "task": "Task 2",
       "description": "Z-score outliers (|z| > 3) on SalePrice vs IQR method.",
-      "expectedOutput": "Z-score outliers (|z| > 3): 22 properties\nIQR is more sensitive (61 vs 22); every z-score outlier is also an IQR outlier"
+      "expectedOutput": "Z-score outliers (|z| > 3): 22 properties\nIQR is more sensitive (61 vs 22); every z-score outlier is also an IQR outlier",
+      "check": "n = count(zscore_outliers)\nassert 21 <= n <= 23, f'Expected about 22 z-score outliers (|z| > 3), found {n}'"
     },
     {
       "id": "task-3",
       "task": "Task 3",
       "description": "Properties outlier in BOTH SalePrice and GrLivArea.",
-      "expectedOutput": "15 properties are IQR outliers in both SalePrice and GrLivArea\n(GrLivArea fences computed the same way: Q1 - 1.5*IQR, Q3 + 1.5*IQR)"
+      "expectedOutput": "15 properties are IQR outliers in both SalePrice and GrLivArea\n(GrLivArea fences computed the same way: Q1 - 1.5*IQR, Q3 + 1.5*IQR)",
+      "check": "n = count(both_outliers)\nassert 13 <= n <= 17, f'Expected about 15 properties that are outliers in both SalePrice and GrLivArea, found {n}'"
     },
     {
       "id": "task-4",
       "task": "Task 4",
       "description": "IQR outliers distributed by Neighborhood.",
-      "expectedOutput": "Top neighborhoods among the 61 IQR outliers:\nNridgHt: 27\nNoRidge: 11\nStoneBr: 9\nThe upscale north-side neighborhoods hold ~77% of them"
+      "expectedOutput": "Top neighborhoods among the 61 IQR outliers:\nNridgHt: 27\nNoRidge: 11\nStoneBr: 9\nThe upscale north-side neighborhoods hold ~77% of them",
+      "check": "s = series(outlier_neighborhoods, 'outlier_neighborhoods')\nnear(at(s, 'NridgHt', 'outlier_neighborhoods'), 27, 0, 'IQR outliers in NridgHt')\nnear(at(s, 'NoRidge', 'outlier_neighborhoods'), 11, 0, 'IQR outliers in NoRidge')"
     },
     {
       "id": "task-5",
       "task": "Task 5",
       "description": "Columns with > 30% missing values. Should be dropped before modeling.",
-      "expectedOutput": "Columns > 30% missing:\n- PoolQC:      99.5%\n- MiscFeature: 96.3%\n- Alley:       93.8%\n- Fence:       80.8%\n- MasVnrType:  59.7%\n- FireplaceQu: 47.3%\n\nMost of these encode 'feature absent' (no pool, no alley…), so treat NaN as a 'None' category rather than dropping blindly."
+      "expectedOutput": "Columns > 30% missing:\n- PoolQC:      99.5%\n- MiscFeature: 96.3%\n- Alley:       93.8%\n- Fence:       80.8%\n- MasVnrType:  59.7%\n- FireplaceQu: 47.3%\n\nMost of these encode 'feature absent' (no pool, no alley…), so treat NaN as a 'None' category rather than dropping blindly.",
+      "check": "s = series(missing_pct, 'missing_pct')\nrate(at(s, 'PoolQC', 'missing_pct'), 0.995, 'Missing share of PoolQC')\nwant = {'PoolQC', 'MiscFeature', 'Alley', 'Fence', 'MasVnrType', 'FireplaceQu'}\ngot = labels(high_missing)\nassert got == want, f'Columns over 30% missing should be {sorted(want)}, got {sorted(got)}'"
     }
   ]
 }

@@ -18,6 +18,10 @@ Press **Run ▶** (or Ctrl/⌘ + Enter) and your Python runs right in the tab: [
 
 ![Running pandas code against the Titanic dataset](docs/run-python.png)
 
+Every run also **grades each task**: a check per task looks at the variables your code defined (`survival_by_class`, `cv`, …) and reports *Pass*, *Not yet* (with the reason, e.g. "got 28, expected about 28.34") or *To do*. Checks are verified against the real datasets with reference solutions (`scripts/verify-checks.py`). Your code is saved in the browser as you type.
+
+![Per-task checks after a run](docs/checks.png)
+
 Everything runs client-side. There is no backend, no database, and no authentication in the current version. Exercises are static JSON files — which means anyone can contribute one via pull request.
 
 **Current phase:** MVP v0.1 — exercise list, filters, and playground with dataset preview.

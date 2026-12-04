@@ -1,0 +1,5 @@
+national = df.groupby("din_instante")["val_cargaenergiahomwmed"].sum()
+daily = national.resample("D").agg(["sum", "mean"])
+dow_pattern = national.groupby(national.index.day_name()).mean()
+monthly = national.resample("MS").sum().to_frame("total_kwh")
+daily["rolling_7d"] = daily["sum"].rolling(7).mean()

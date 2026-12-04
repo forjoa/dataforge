@@ -48,31 +48,36 @@
       "id": "task-1",
       "task": "Task 1",
       "description": "Label balance: positive vs negative percentage.",
-      "expectedOutput": "Label\n0 (negative)   ~50%\n4 (positive)   ~50%\n\nThe full dataset is exactly 800,000 / 800,000; a random sample lands within a point or two."
+      "expectedOutput": "Label\n0 (negative)   ~50%\n4 (positive)   ~50%\n\nThe full dataset is exactly 800,000 / 800,000; a random sample lands within a point or two.",
+      "check": "s = series(balance, 'balance')\nrate(at(s, 0, 'balance'), 0.5, 'Share of negative tweets', tolerance=0.06)\nrate(at(s, 4, 'balance'), 0.5, 'Share of positive tweets', tolerance=0.06)"
     },
     {
       "id": "task-2",
       "task": "Task 2",
       "description": "Top 10 most active users by tweet count.",
-      "expectedOutput": "In a 5,000-tweet sample almost every user appears once — activity needs the full set.\nFull dataset top users: lost_dog (549), webwoke (345), tweetpet (310)…; several are bots that always post the same text."
+      "expectedOutput": "In a 5,000-tweet sample almost every user appears once — activity needs the full set.\nFull dataset top users: lost_dog (549), webwoke (345), tweetpet (310)…; several are bots that always post the same text.",
+      "check": "assert count(top_users) == 10, f'`top_users` should list 10 users, it has {count(top_users)}'"
     },
     {
       "id": "task-3",
       "task": "Task 3",
       "description": "Tweet length distribution: positive vs negative.",
-      "expectedOutput": "Mean length: negative ~74 chars, positive ~74 chars\nNo meaningful difference; both distributions are capped by the 140-character limit."
+      "expectedOutput": "Mean length: negative ~74 chars, positive ~74 chars\nNo meaningful difference; both distributions are capped by the 140-character limit.",
+      "check": "assert 'text_length' in df.columns, 'Add a `text_length` column to df'\nassert (df['text_length'] == df['Text'].str.len()).all(), '`text_length` should be the number of characters in Text'\nassert length_stats is not None, 'Define `length_stats`'"
     },
     {
       "id": "task-4",
       "task": "Task 4",
       "description": "Sentiment by hour of day / day of week.",
-      "expectedOutput": "Day of week looks dramatic (e.g. Thursday ~24% positive vs Sunday ~58% on the full set),\nbut that is a collection artifact: tweets were gathered in batches on different days.\nAlways check how a dataset was built before reading patterns into it."
+      "expectedOutput": "Day of week looks dramatic (e.g. Thursday ~24% positive vs Sunday ~58% on the full set),\nbut that is a collection artifact: tweets were gathered in batches on different days.\nAlways check how a dataset was built before reading patterns into it.",
+      "check": "assert 'date_parsed' in df.columns, 'Add a parsed `date_parsed` column to df'\nassert pd.api.types.is_datetime64_any_dtype(df['date_parsed']), '`date_parsed` should hold datetimes (use pd.to_datetime)'\nassert len(time_patterns) > 0, '`time_patterns` is empty'"
     },
     {
       "id": "task-5",
       "task": "Task 5",
       "description": "Percentage of tweets with URLs and @ mentions.",
-      "expectedOutput": "Tweets with URLs (http/www):  ~4–5%\nTweets with @mentions:        ~47%"
+      "expectedOutput": "Tweets with URLs (http/www):  ~4–5%\nTweets with @mentions:        ~47%",
+      "check": "rate(url_pct, 0.048, 'Share of tweets with a URL', tolerance=0.02)\nrate(mention_pct, 0.467, 'Share of tweets with an @mention', tolerance=0.03)"
     }
   ]
 }

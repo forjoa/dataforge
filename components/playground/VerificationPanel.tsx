@@ -1,15 +1,54 @@
 'use client'
 
 import { useState } from 'react'
-import type { TestCase } from '@/lib/types'
+import type { CheckResult, TestCase } from '@/lib/types'
 
 interface VerificationPanelProps {
   tests: TestCase[]
+  /** Check outcomes from the last successful run, or null before any */
+  results: CheckResult[] | null
   isOpen: boolean
   onToggle: () => void
 }
 
-export function VerificationPanel({ tests, isOpen, onToggle }: VerificationPanelProps) {
+const STATUS_LABEL: Record<CheckResult['status'], string> = {
+  pass: 'Pass',
+  fail: 'Not yet',
+  todo: 'To do',
+}
+
+function StatusBadge({ result }: { result: CheckResult | undefined }) {
+  if (!result) return null
+  const solid = result.status === 'pass'
+  return (
+    <span
+      className="shrink-0 px-1.5 py-0.5 text-xs tracking-widest uppercase border"
+      style={{
+        fontFamily: 'var(--font-mono)',
+        borderRadius: 'var(--radius)',
+        borderColor: result.status === 'todo' ? 'var(--border)' : 'var(--border-strong)',
+        backgroundColor: solid ? 'var(--foreground)' : 'transparent',
+        color: solid
+          ? 'var(--background)'
+          : result.status === 'todo'
+            ? 'var(--muted)'
+            : 'var(--foreground)',
+      }}
+    >
+      {solid ? '✓ ' : result.status === 'fail' ? '✗ ' : ''}
+      {STATUS_LABEL[result.status]}
+    </span>
+  )
+}
+
+/**
+ * Per-task verification: after each run every task's check is graded (pass / not yet / to do,
+ * with the reason), and the expected output can be revealed for comparison.
+ */
+export function VerificationPanel({ tests, results, isOpen, onToggle }: VerificationPanelProps) {
+  const resultById = new Map((results ?? []).map((r) => [r.id, r]))
+  const passed = (results ?? []).filter((r) => r.status === 'pass').length
+  const checked = tests.filter((t) => t.check).length
   // each test case has its own reveal state
   const [revealed, setRevealed] = useState<Set<string>>(new Set())
 
@@ -28,10 +67,24 @@ export function VerificationPanel({ tests, isOpen, onToggle }: VerificationPanel
       <button
         onClick={onToggle}
         className="w-full flex items-center justify-between px-4 py-2 text-xs tracking-widest uppercase transition-colors hover:bg-zinc-50"
-        style={{ fontFamily: 'var(--font-mono)', borderBottom: isOpen ? '1px solid var(--border)' : 'none' }}
+        style={{
+          fontFamily: 'var(--font-mono)',
+          borderBottom: isOpen ? '1px solid var(--border)' : 'none',
+        }}
         aria-expanded={isOpen}
       >
-        <span>Verify — {tests.length} {tests.length === 1 ? 'test' : 'tests'}</span>
+        <span>
+          Verify — {tests.length} {tests.length === 1 ? 'task' : 'tasks'}
+          {results ? (
+            <span aria-live="polite">
+              {' '}
+              · {passed}/{checked} passed
+              {passed === checked && checked > 0 ? ' ✓' : ''}
+            </span>
+          ) : (
+            checked > 0 && <span style={{ color: 'var(--muted)' }}> · run your code to check</span>
+          )}
+        </span>
         <span style={{ opacity: 0.5 }}>{isOpen ? '▲' : '▼'}</span>
       </button>
 
@@ -47,25 +100,39 @@ export function VerificationPanel({ tests, isOpen, onToggle }: VerificationPanel
                 <div>
                   <span
                     className="text-xs tracking-widest uppercase"
-                    style={{ fontFamily: 'var(--font-mono)', opacity: 0.5 }}
+                    style={{ fontFamily: 'var(--font-mono)', color: 'var(--muted)' }}
                   >
                     {test.task}
                   </span>
                   <p className="text-xs mt-0.5" style={{ fontFamily: 'var(--font-mono)' }}>
                     {test.description}
                   </p>
+                  {resultById.get(test.id)?.message && (
+                    <p
+                      className="text-xs mt-1"
+                      style={{
+                        fontFamily: 'var(--font-mono)',
+                        color: 'var(--muted)',
+                      }}
+                    >
+                      {resultById.get(test.id)?.message}
+                    </p>
+                  )}
                 </div>
-                <button
-                  onClick={() => toggleReveal(test.id)}
-                  className="shrink-0 px-2 py-0.5 text-xs tracking-widest uppercase border transition-colors hover:bg-foreground hover:text-background"
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    borderColor: 'var(--border)',
-                    borderRadius: 'var(--radius)',
-                  }}
-                >
-                  {revealed.has(test.id) ? 'Hide' : 'Reveal'}
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <StatusBadge result={resultById.get(test.id)} />
+                  <button
+                    onClick={() => toggleReveal(test.id)}
+                    className="shrink-0 px-2 py-0.5 text-xs tracking-widest uppercase border transition-colors hover:bg-foreground hover:text-background"
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      borderColor: 'var(--border)',
+                      borderRadius: 'var(--radius)',
+                    }}
+                  >
+                    {revealed.has(test.id) ? 'Hide' : 'Reveal'}
+                  </button>
+                </div>
               </div>
 
               {revealed.has(test.id) && (

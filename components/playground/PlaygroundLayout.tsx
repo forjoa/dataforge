@@ -28,7 +28,7 @@ export function PlaygroundLayout({ exercise }: PlaygroundLayoutProps) {
     defaultLanguage,
   )
 
-  const runner = usePythonRunner(exercise.dataset)
+  const runner = usePythonRunner(exercise.dataset, exercise.tests)
   const isRunning = runner.state.status === 'loading' || runner.state.status === 'running'
 
   // Track which left panel tab is active: statement or dataset
@@ -111,6 +111,7 @@ export function PlaygroundLayout({ exercise }: PlaygroundLayoutProps) {
         {exercise.tests && exercise.tests.length > 0 && (
           <VerificationPanel
             tests={exercise.tests}
+            results={runner.state.checks}
             isOpen={verifyOpen}
             onToggle={() => setVerifyOpen((v) => !v)}
           />

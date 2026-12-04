@@ -46,31 +46,36 @@
       "id": "task-1",
       "task": "Task 1",
       "description": "Survival rate by passenger class (Pclass). Check that Pclass 1 has the highest rate.",
-      "expectedOutput": "Pclass  survival_rate\n1       0.6296\n2       0.4728\n3       0.2424"
+      "expectedOutput": "Pclass  survival_rate\n1       0.6296\n2       0.4728\n3       0.2424",
+      "check": "s = series(survival_by_class, 'survival_by_class')\nfor cls, want in [(1, 0.6296), (2, 0.4728), (3, 0.2424)]:\n    rate(at(s, cls, 'survival_by_class'), want, f'Class {cls} survival rate')"
     },
     {
       "id": "task-2",
       "task": "Task 2",
       "description": "Overall survival rate by gender. Female rate / male rate should be ~3.9x.",
-      "expectedOutput": "Sex\nfemale    0.7420\nmale      0.1889\n\nRatio (female/male): ~3.93"
+      "expectedOutput": "Sex\nfemale    0.7420\nmale      0.1889\n\nRatio (female/male): ~3.93",
+      "check": "s = series(survival_by_gender, 'survival_by_gender')\nrate(at(s, 'female', 'survival_by_gender'), 0.7420, 'Female survival rate')\nrate(at(s, 'male', 'survival_by_gender'), 0.1889, 'Male survival rate')"
     },
     {
       "id": "task-3",
       "task": "Task 3",
       "description": "Average age of survivors vs non-survivors. Survival rate for passengers under 18.",
-      "expectedOutput": "Avg age — survivors: 28.34\nAvg age — non-survivors: 30.63\n\nUnder-18 survival rate: 0.5397"
+      "expectedOutput": "Avg age — survivors: 28.34\nAvg age — non-survivors: 30.63\n\nUnder-18 survival rate: 0.5397",
+      "check": "s = series(age_analysis, 'age_analysis')\nnear(at(s, 1, 'age_analysis'), 28.34, 0.05, 'Average age of survivors')\nnear(at(s, 0, 'age_analysis'), 30.63, 0.05, 'Average age of non-survivors')"
     },
     {
       "id": "task-4",
       "task": "Task 4",
       "description": "Median fare for survivors vs non-survivors.",
-      "expectedOutput": "Survived\n0    10.50\n1    26.00\nName: Fare, dtype: float64"
+      "expectedOutput": "Survived\n0    10.50\n1    26.00\nName: Fare, dtype: float64",
+      "check": "s = series(fare_analysis, 'fare_analysis')\nnear(at(s, 0, 'fare_analysis'), 10.50, 0.01, 'Median fare, non-survivors')\nnear(at(s, 1, 'fare_analysis'), 26.00, 0.01, 'Median fare, survivors')"
     },
     {
       "id": "task-5",
       "task": "Task 5",
       "description": "Survival rate by embarkation port. Port C (Cherbourg) has the best rate.",
-      "expectedOutput": "Embarked\nC    0.5536\nQ    0.3896\nS    0.3369"
+      "expectedOutput": "Embarked\nC    0.5536\nQ    0.3896\nS    0.3369",
+      "check": "s = series(survival_by_port, 'survival_by_port')\nfor port, want in [('C', 0.5536), ('Q', 0.3896), ('S', 0.3369)]:\n    rate(at(s, port, 'survival_by_port'), want, f'Survival rate for port {port}')"
     }
   ]
 }
