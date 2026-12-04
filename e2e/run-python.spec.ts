@@ -124,7 +124,7 @@ test('runs SQL against the dataset as table df', async ({ page }) => {
   await page.getByRole('button', { name: /Run code/ }).click()
   const output = page.getByRole('region', { name: 'Code output' })
   await expect(output).toContainText(/Done in/)
-  await expect(output).toContainText('female  0.742')
+  await expect(output).toContainText('female 0.742')
   await expect(output).toContainText('(2 rows)')
 
   // Errors are readable, and every run starts from the original table

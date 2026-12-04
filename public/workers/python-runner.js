@@ -74,7 +74,7 @@ def _run_sql(sql, key):
                 continue
             rows = cursor.fetchmany(_MAX_SQL_ROWS + 1)
             result = pd.DataFrame(rows[:_MAX_SQL_ROWS], columns=[d[0] for d in cursor.description])
-            print(result.to_string() if len(result) else "(no rows)")
+            print(result.to_string(index=False) if len(result) else "(no rows)")
             more = " — showing the first 1,000" if len(rows) > _MAX_SQL_ROWS else ""
             print(f"({len(result):,} row{'' if len(result) == 1 else 's'}{more})\\n")
         return json.dumps({"error": None, "checks": None})
