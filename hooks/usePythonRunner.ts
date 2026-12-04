@@ -1,7 +1,15 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { DatasetMeta, DatasetPayload, RunnerEvent, RunnerRequest, RunState, TestCase } from '@/lib/types'
+import type {
+  DatasetMeta,
+  DatasetPayload,
+  RunnableLanguage,
+  RunnerEvent,
+  RunnerRequest,
+  RunState,
+  TestCase,
+} from '@/lib/types'
 import { fetchDatasetForRun } from '@/lib/datasets'
 import { MAX_OUTPUT_CHARS, PYTHON_WORKER_URL } from '@/lib/constants'
 
@@ -32,8 +40,8 @@ function appendOutput(current: string, text: string): string {
 
 interface UsePythonRunnerReturn {
   state: RunState
-  /** Run code against a fresh copy of the dataset as `df` */
-  run: (code: string) => void
+  /** Run code against a fresh copy of the dataset: `df` in Python, table `df` in SQL */
+  run: (code: string, language?: RunnableLanguage) => void
   /** Kill the running code; Python restarts on the next run */
   stop: () => void
   /** Clear the output panel */
@@ -104,7 +112,7 @@ export function usePythonRunner(dataset: DatasetMeta, tests: TestCase[] = []): U
   }, [dataset.sourceId, handleEvent])
 
   const run = useCallback(
-    (code: string) => {
+    (code: string, language: RunnableLanguage = 'python') => {
       const id = ++runIdRef.current
       const worker = getWorker()
       const needsDataset = !loadedRef.current.has(dataset.sourceId)
@@ -121,11 +129,14 @@ export function usePythonRunner(dataset: DatasetMeta, tests: TestCase[] = []): U
 
       const send = (payload?: DatasetPayload) => {
         if (id !== runIdRef.current) return // a newer run or a stop superseded this one
-        const checks = tests.flatMap((t) => (t.check ? [{ id: t.id, code: t.check }] : []))
+        // Checks read Python variables, so they only apply to Python runs
+        const checks =
+          language === 'python' ? tests.flatMap((t) => (t.check ? [{ id: t.id, code: t.check }] : [])) : []
         const request: RunnerRequest = {
           type: 'run',
           id,
           code,
+          language,
           datasetKey: dataset.sourceId,
           dataset: payload,
           checks,

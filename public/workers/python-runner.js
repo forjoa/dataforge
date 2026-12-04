@@ -1,11 +1,11 @@
 /**
- * DataForge Python runner — Pyodide + pandas inside a Web Worker, so a long computation never
+ * DataForge code runner — Python (Pyodide + pandas) and SQL (SQLite over the same DataFrame) inside a Web Worker, so a long computation never
  * freezes the page and "Stop" can simply terminate the worker.
  *
  * Loaded as a module worker (`type: 'module'`) so it can import Pyodide's ES module build.
  *
  * Protocol (typed in lib/types.ts as RunnerRequest / RunnerEvent):
- *   in:  { type: 'boot' } | { type: 'run', id, code, datasetKey, dataset? }
+ *   in:  { type: 'boot' } | { type: 'run', id, code, language, datasetKey, dataset?, checks? }
  *   out: { type: 'stage', stage } | { type: 'ready' } | { type: 'stdout', id, text }
  *        | { type: 'done', id, error, durationMs, datasetLoaded, checks }
  *
@@ -15,7 +15,7 @@
 const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/'
 
 const HARNESS = `
-import ast, json, linecache, sys, traceback
+import ast, json, linecache, sqlite3, sys, traceback
 from check_helpers import run_checks
 import numpy as np
 import pandas as pd
@@ -35,6 +35,53 @@ def _load_dataset(key, paths, records_json):
         _datasets[key] = pd.DataFrame(json.loads(records_json))
     shape = _datasets[key].shape
     return f"{shape[0]:,} rows x {shape[1]} columns"
+
+_connections = {}
+_MAX_SQL_ROWS = 1000
+
+def _sql_statements(sql):
+    """Split a script into complete statements (semicolons inside strings are safe)."""
+    statements, current = [], ""
+    for piece in sql.split(";"):
+        current += piece + ";"
+        if sqlite3.complete_statement(current):
+            if current.strip(" \\n\\t;"):
+                statements.append(current.strip())
+            current = ""
+    if current.strip(" \\n\\t;"):
+        statements.append(current.strip())
+    return statements
+
+def _run_sql(sql, key):
+    conn = _connections.get(key)
+    if conn is None:
+        # autocommit=False wraps everything, DDL included, in a transaction we roll back
+        conn = sqlite3.connect(":memory:", autocommit=False)
+        _datasets[key].to_sql("df", conn, index=False)
+        conn.commit()
+        _connections[key] = conn
+    statements = _sql_statements(sql)
+    if not statements:
+        return json.dumps({"error": "Write a SQL query, e.g. SELECT * FROM df LIMIT 10", "checks": None})
+    try:
+        for number, statement in enumerate(statements, start=1):
+            try:
+                cursor = conn.execute(statement)
+            except sqlite3.Error as exc:
+                where = f" (statement {number})" if len(statements) > 1 else ""
+                return json.dumps({"error": f"{type(exc).__name__}{where}: {exc}", "checks": None})
+            if cursor.description is None:
+                continue
+            rows = cursor.fetchmany(_MAX_SQL_ROWS + 1)
+            result = pd.DataFrame(rows[:_MAX_SQL_ROWS], columns=[d[0] for d in cursor.description])
+            print(result.to_string() if len(result) else "(no rows)")
+            more = " — showing the first 1,000" if len(rows) > _MAX_SQL_ROWS else ""
+            print(f"({len(result):,} row{'' if len(result) == 1 else 's'}{more})\\n")
+        return json.dumps({"error": None, "checks": None})
+    finally:
+        # Every run starts from the original table
+        conn.rollback()
+        sys.stdout.flush()
 
 def _run(code, key, checks_json):
     linecache.cache[_FILENAME] = (len(code), None, code.splitlines(True), _FILENAME)
@@ -123,7 +170,7 @@ function loadDataset(pyodide, key, dataset) {
 
 const loadedDatasets = new Set()
 
-async function run({ id, code, datasetKey, dataset, checks }) {
+async function run({ id, code, language, datasetKey, dataset, checks }) {
   const started = performance.now()
   currentRunId = id
   const done = (error, checkResults = null) =>
@@ -146,12 +193,14 @@ async function run({ id, code, datasetKey, dataset, checks }) {
       throw new Error('the dataset was not sent to Python')
     }
     post({ type: 'stage', stage: 'Running' })
-    const runPython = pyodide.globals.get('_run')
+    const runner = pyodide.globals.get(language === 'sql' ? '_run_sql' : '_run')
     let outcome
     try {
-      outcome = JSON.parse(runPython(code, datasetKey, JSON.stringify(checks ?? [])))
+      outcome = JSON.parse(
+        language === 'sql' ? runner(code, datasetKey) : runner(code, datasetKey, JSON.stringify(checks ?? [])),
+      )
     } finally {
-      runPython.destroy()
+      runner.destroy()
     }
     done(outcome.error, outcome.checks)
   } catch (err) {

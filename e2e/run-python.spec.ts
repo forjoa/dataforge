@@ -115,3 +115,23 @@ test('reveals hints one at a time', async ({ page }) => {
   await hints.getByRole('button', { name: 'Next hint' }).click()
   await expect(hints.getByRole('listitem')).toHaveCount(2)
 })
+
+test('runs SQL against the dataset as table df', async ({ page }) => {
+  await mockHuggingFace(page)
+  await page.goto('/exercises/titanic-survival-analysis')
+  await page.getByRole('button', { name: 'Switch to SQL' }).click()
+  await setCode(page, 'SELECT Sex, ROUND(AVG(Survived), 3) AS rate FROM df GROUP BY Sex;')
+  await page.getByRole('button', { name: /Run code/ }).click()
+  const output = page.getByRole('region', { name: 'Code output' })
+  await expect(output).toContainText(/Done in/)
+  await expect(output).toContainText('female  0.742')
+  await expect(output).toContainText('(2 rows)')
+
+  // Errors are readable, and every run starts from the original table
+  await setCode(page, 'DELETE FROM df; SELECT COUNT(*) AS n FROM df; SELECT nope FROM df')
+  await page.getByRole('button', { name: /Run code/ }).click()
+  await expect(output.getByRole('alert')).toContainText('no such column: nope')
+  await setCode(page, 'SELECT COUNT(*) AS n FROM df')
+  await page.getByRole('button', { name: /Run code/ }).click()
+  await expect(output).toContainText('891')
+})

@@ -108,6 +108,9 @@ export interface DatasetPreviewState {
   totalRows: number
 }
 
+/** Languages the in-browser runner executes */
+export type RunnableLanguage = Extract<Language, 'python' | 'sql'>
+
 /** Lifecycle of one in-browser code run */
 export type RunStatus = 'idle' | 'loading' | 'running' | 'success' | 'error'
 
@@ -136,6 +139,8 @@ export type RunnerRequest =
       type: 'run'
       id: number
       code: string
+      /** SQL runs against the dataset as table `df` (SQLite) */
+      language: RunnableLanguage
       datasetKey: string
       dataset?: DatasetPayload
       checks?: { id: string; code: string }[]

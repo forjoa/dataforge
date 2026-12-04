@@ -112,7 +112,9 @@ export function PlaygroundLayout({ exercise }: PlaygroundLayoutProps) {
             onChange={setCode}
             onLanguageChange={setLanguage}
             onReset={resetCode}
-            onRun={language === 'python' ? () => runner.run(code) : undefined}
+            onRun={
+              language === 'python' || language === 'sql' ? () => runner.run(code, language) : undefined
+            }
             isRunning={isRunning}
             hasSavedCode={hasSavedCode}
           />
@@ -122,6 +124,7 @@ export function PlaygroundLayout({ exercise }: PlaygroundLayoutProps) {
           <VerificationPanel
             tests={exercise.tests}
             results={runner.state.checks}
+            language={language}
             isOpen={verifyOpen}
             onToggle={() => setVerifyOpen((v) => !v)}
           />

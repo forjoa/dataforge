@@ -9,6 +9,12 @@ Versioning follows [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH
 
 ---
 
+## [0.8.0] — 2026-12-04
+
+### Added
+- **SQL in the browser**: switch the editor to SQL and query the dataset as the SQLite table `df` (titanic, tips, penguins and wine have SQL starter code). Results print as tables (first 1,000 rows), errors say which statement failed, and every run starts from the original table (changes are rolled back)
+- Reference SQL solutions, checked by `scripts/verify-checks.py`; CI now also syntax-checks the Python harness embedded in the worker
+
 ## [0.7.0] — 2026-12-04
 
 ### Added

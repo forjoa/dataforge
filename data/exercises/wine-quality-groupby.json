@@ -11,7 +11,8 @@
     "eda"
   ],
   "languages": [
-    "python"
+    "python",
+    "sql"
   ],
   "dataset": {
     "id": "wine-quality",
@@ -32,7 +33,8 @@
   },
   "statement": "## Wine Quality GroupBy Analysis\n\nThe Wine Quality dataset contains 1,599 red wines with 11 physicochemical measurements and a quality rating (3–8) assigned by expert tasters.\n\n### Tasks\n\n1. **Quality distribution**: How many wines fall into each quality rating? What percentage of wines are rated 7 or above?\n\n2. **Chemical means by quality**: Compute the mean of every numeric feature grouped by quality rating. Which chemical property shows the strongest positive correlation with quality? Which shows the strongest negative correlation?\n\n3. **Alcohol analysis**: Compute the mean `alcohol` content per quality group. Is higher alcohol consistently associated with higher quality?\n\n4. **Binary quality split**: Create a new column `quality_class` where wines rated ≥ 7 are `'high'` and the rest are `'low'`. Compute mean physicochemical values for each class. Which two features differ most between high and low quality wines?\n\n5. **Acidity balance**: Compute the ratio of `volatile acidity` to `fixed acidity` per quality group. Do high-quality wines have a different acidity balance?",
   "starterCode": {
-    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df`\n# Columns: fixed acidity, volatile acidity, citric acid, residual sugar,\n#          chlorides, free sulfur dioxide, total sulfur dioxide, density,\n#          pH, sulphates, alcohol, quality\n\n# Task 1: Quality distribution\n# quality_dist = ...\n# high_quality_pct = ...\n\n# Task 2: Chemical means by quality + correlation with quality\n# means_by_quality = ...\n# correlation_with_quality = ...\n\n# Task 3: Alcohol by quality group\n# alcohol_by_quality = ...\n\n# Task 4: Binary quality class\n# df['quality_class'] = ...\n# class_means = ...\n\n# Task 5: Acidity ratio by quality\n# df['acidity_ratio'] = ...\n# acidity_by_quality = ...\n"
+    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df`\n# Columns: fixed acidity, volatile acidity, citric acid, residual sugar,\n#          chlorides, free sulfur dioxide, total sulfur dioxide, density,\n#          pH, sulphates, alcohol, quality\n\n# Task 1: Quality distribution\n# quality_dist = ...\n# high_quality_pct = ...\n\n# Task 2: Chemical means by quality + correlation with quality\n# means_by_quality = ...\n# correlation_with_quality = ...\n\n# Task 3: Alcohol by quality group\n# alcohol_by_quality = ...\n\n# Task 4: Binary quality class\n# df['quality_class'] = ...\n# class_means = ...\n\n# Task 5: Acidity ratio by quality\n# df['acidity_ratio'] = ...\n# acidity_by_quality = ...\n",
+    "sql": "-- The dataset is the table `df` (SQLite)\n-- Column names with spaces need double quotes: \"volatile acidity\", \"fixed acidity\", …\n\n-- Task 1: Quality distribution\nSELECT quality, COUNT(*) AS wines\nFROM df\nGROUP BY quality\nORDER BY quality;\n\n-- Task 3: Mean alcohol per quality score\n\n-- Task 5: Acidity ratio per quality score\n-- AVG(\"volatile acidity\" / \"fixed acidity\")\n"
   },
   "hints": [
     "For task 2: `df.groupby('quality').mean()` gives you all means. Then `df.corr()['quality'].drop('quality').sort_values()` shows correlation with quality.",

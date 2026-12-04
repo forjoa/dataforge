@@ -1,12 +1,14 @@
 'use client'
 
 import { useState } from 'react'
-import type { CheckResult, TestCase } from '@/lib/types'
+import type { CheckResult, Language, TestCase } from '@/lib/types'
 
 interface VerificationPanelProps {
   tests: TestCase[]
   /** Check outcomes from the last successful run, or null before any */
   results: CheckResult[] | null
+  /** Checks read Python variables; other languages only get the expected outputs */
+  language: Language
   isOpen: boolean
   onToggle: () => void
 }
@@ -45,7 +47,13 @@ function StatusBadge({ result }: { result: CheckResult | undefined }) {
  * Per-task verification: after each run every task's check is graded (pass / not yet / to do,
  * with the reason), and the expected output can be revealed for comparison.
  */
-export function VerificationPanel({ tests, results, isOpen, onToggle }: VerificationPanelProps) {
+export function VerificationPanel({
+  tests,
+  results,
+  language,
+  isOpen,
+  onToggle,
+}: VerificationPanelProps) {
   const resultById = new Map((results ?? []).map((r) => [r.id, r]))
   const passed = (results ?? []).filter((r) => r.status === 'pass').length
   const checked = tests.filter((t) => t.check).length
@@ -82,10 +90,18 @@ export function VerificationPanel({ tests, results, isOpen, onToggle }: Verifica
               {passed === checked && checked > 0 ? ' ✓' : ''}
             </span>
           ) : (
-            checked > 0 && <span style={{ color: 'var(--muted)' }}> · run your code to check</span>
+            checked > 0 && (
+              <span style={{ color: 'var(--muted)' }}>
+                {language === 'python'
+                  ? ' · run your code to check'
+                  : ' · automatic checks grade Python answers; compare SQL results with Reveal'}
+              </span>
+            )
           )}
         </span>
-        <span style={{ opacity: 0.5 }}>{isOpen ? '▲' : '▼'}</span>
+        <span style={{ color: 'var(--muted)' }} aria-hidden>
+          {isOpen ? '▲' : '▼'}
+        </span>
       </button>
 
       {isOpen && (

@@ -14,7 +14,7 @@ DataForge is a learning environment for data practitioners. Each exercise connec
 
 The current focus is Python and SQL. R and JavaScript support are on the roadmap.
 
-Press **Run ▶** (or Ctrl/⌘ + Enter) and your Python runs right in the tab: [Pyodide](https://pyodide.org) loads pandas in a Web Worker, the exercise dataset arrives as `df` straight from the Hugging Face Parquet export, and the output panel shows prints, the value of a trailing expression, and tracebacks trimmed to your own code.
+Press **Run ▶** (or Ctrl/⌘ + Enter) and your Python runs right in the tab: [Pyodide](https://pyodide.org) loads pandas in a Web Worker, the exercise dataset arrives as `df` straight from the Hugging Face Parquet export, and the output panel shows prints, the value of a trailing expression, and tracebacks trimmed to your own code. Switch the editor to **SQL** and the same dataset is a SQLite table named `df` (`SELECT Sex, AVG(Survived) FROM df GROUP BY Sex`), run by the same worker.
 
 ![Running pandas code against the Titanic dataset](docs/run-python.png)
 
@@ -112,7 +112,7 @@ See [ROADMAP.md](./ROADMAP.md) for the full plan. Short version:
 | Version | Focus |
 |---------|-------|
 | v0.1 | Exercise list + playground + dataset preview |
-| v0.2 | In-browser execution — Python via Pyodide ✅, SQL via sql.js (next) |
+| v0.2 | In-browser execution — Python via Pyodide ✅, SQL via SQLite in Pyodide ✅ |
 | v0.3 | Dataset inspector, hints, export |
 | v0.4 | Community contributions, i18n, AI feedback |
 | v1.0 | Optional backend, self-hosted, multi-tenant |

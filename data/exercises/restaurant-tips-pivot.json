@@ -11,7 +11,8 @@
     "derived-columns"
   ],
   "languages": [
-    "python"
+    "python",
+    "sql"
   ],
   "dataset": {
     "id": "tips",
@@ -32,7 +33,8 @@
   },
   "statement": "## Restaurant Tips: Percentages and Pivot Tables\n\nA waiter recorded every table they served for a few months: the bill, the tip, the party size, the day and the meal. Raw tips are hard to compare (a big bill means a big tip), so the first step is a derived column.\n\n### Tasks\n\n1. **Tip percentage**: Add a `tip_pct` column to `df`: the tip as a percentage of `total_bill`. What are the mean (`mean_tip_pct`) and median (`median_tip_pct`)? Why do they differ?\n\n2. **By day**: Compute the mean `tip_pct` per day (`tip_pct_by_day`). Which day tips best?\n\n3. **Lunch vs dinner**: Compute the mean `total_bill` per `time` (`bill_by_time`). How much bigger are dinner bills?\n\n4. **Pivot table**: Build `smoker_pivot`, the mean `tip_pct` with days as rows and `smoker` (Yes/No) as columns. On which day do smokers tip most above non-smokers?\n\n5. **The generous outlier**: Find the row with the highest `tip_pct` (`top_tipper`). What was the bill, and how did it skew the mean in task 1?\n",
   "starterCode": {
-    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df` (244 rows)\n# Columns: total_bill, tip, sex, smoker (Yes/No), day (Thur, Fri, Sat, Sun),\n#          time (Lunch/Dinner), size\n\n# Task 1: Tip percentage\n# df['tip_pct'] = ...\n# mean_tip_pct = ...\n# median_tip_pct = ...\n\n# Task 2: Mean tip percentage per day\n# tip_pct_by_day = ...\n\n# Task 3: Mean bill for lunch vs dinner\n# bill_by_time = ...\n\n# Task 4: Pivot table — days as rows, smoker as columns, mean tip_pct as values\n# smoker_pivot = df.pivot_table(...)\n\n# Task 5: The row with the highest tip percentage\n# top_tipper = ...\n"
+    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df` (244 rows)\n# Columns: total_bill, tip, sex, smoker (Yes/No), day (Thur, Fri, Sat, Sun),\n#          time (Lunch/Dinner), size\n\n# Task 1: Tip percentage\n# df['tip_pct'] = ...\n# mean_tip_pct = ...\n# median_tip_pct = ...\n\n# Task 2: Mean tip percentage per day\n# tip_pct_by_day = ...\n\n# Task 3: Mean bill for lunch vs dinner\n# bill_by_time = ...\n\n# Task 4: Pivot table — days as rows, smoker as columns, mean tip_pct as values\n# smoker_pivot = df.pivot_table(...)\n\n# Task 5: The row with the highest tip percentage\n# top_tipper = ...\n",
+    "sql": "-- The dataset is the table `df` (SQLite)\n-- Columns: total_bill, tip, sex, smoker, day, time, size\n\n-- Task 1: Tip percentage (a derived column)\nSELECT total_bill, tip, ROUND(100.0 * tip / total_bill, 2) AS tip_pct\nFROM df\nLIMIT 10;\n\n-- Task 2: Mean tip percentage per day\n\n-- Task 3: Mean bill for lunch vs dinner\n\n-- Task 4: A \"pivot\" in SQL: one column per smoker value\n-- AVG(CASE WHEN smoker = 'Yes' THEN 100.0 * tip / total_bill END) AS smokers\n"
   },
   "hints": [
     "For task 1, divide two columns: `df['tip'] / df['total_bill'] * 100`.",

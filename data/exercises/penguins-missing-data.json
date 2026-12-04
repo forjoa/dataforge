@@ -11,7 +11,8 @@
     "correlation"
   ],
   "languages": [
-    "python"
+    "python",
+    "sql"
   ],
   "dataset": {
     "id": "palmer-penguins",
@@ -32,7 +33,8 @@
   },
   "statement": "## Penguins: Missing Data and Simpson's Paradox\n\nThe Palmer Penguins dataset records bill, flipper and body-mass measurements for 344 penguins of three species. It is small, but it hides two classic traps: missing values, and a correlation that reverses once you look inside each group.\n\n### Tasks\n\n1. **Missing data audit**: Count the missing values per column (`missing_counts`). Which column is missing most often? Then build `complete`, the rows with no missing values at all — how many are left?\n\n2. **Species and islands**: Count penguins per species and island with `pd.crosstab` (`species_by_island`). Which species lives on only one island?\n\n3. **Body mass**: Compute the mean `body_mass_g` per species (`mass_by_species`), then per species *and* sex (`mass_by_species_sex`). How much heavier are males?\n\n4. **The overall correlation**: Compute the correlation between `bill_length_mm` and `bill_depth_mm` over all penguins (`overall_corr`). Longer bills are… shallower?\n\n5. **Simpson's paradox**: Compute the same correlation within each species (`corr_by_species`, one value per species). What happens to the sign, and why does the overall number mislead?\n",
   "starterCode": {
-    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df` (344 rows)\n# Columns: species, island, bill_length_mm, bill_depth_mm, flipper_length_mm,\n#          body_mass_g, sex, year\n\n# Task 1: Missing data audit\n# missing_counts = ...\n# complete = ...\n\n# Task 2: Species by island\n# species_by_island = pd.crosstab(...)\n\n# Task 3: Body mass\n# mass_by_species = ...\n# mass_by_species_sex = ...\n\n# Task 4: Overall bill length vs depth correlation\n# overall_corr = ...\n\n# Task 5: The same correlation within each species (a Series indexed by species)\n# corr_by_species = ...\n"
+    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df` (344 rows)\n# Columns: species, island, bill_length_mm, bill_depth_mm, flipper_length_mm,\n#          body_mass_g, sex, year\n\n# Task 1: Missing data audit\n# missing_counts = ...\n# complete = ...\n\n# Task 2: Species by island\n# species_by_island = pd.crosstab(...)\n\n# Task 3: Body mass\n# mass_by_species = ...\n# mass_by_species_sex = ...\n\n# Task 4: Overall bill length vs depth correlation\n# overall_corr = ...\n\n# Task 5: The same correlation within each species (a Series indexed by species)\n# corr_by_species = ...\n",
+    "sql": "-- The dataset is the table `df` (SQLite); missing values are NULL\n-- Columns: species, island, bill_length_mm, bill_depth_mm, flipper_length_mm, body_mass_g, sex, year\n\n-- Task 1: Missing values per column\nSELECT\n  SUM(sex IS NULL) AS sex_missing,\n  SUM(body_mass_g IS NULL) AS body_mass_missing\nFROM df;\n\n-- Task 2: Penguins per species and island\n\n-- Task 3: Mean body mass per species and sex\n"
   },
   "hints": [
     "For task 1, `df.isna().sum()` counts missing values per column and `df.dropna()` keeps complete rows.",

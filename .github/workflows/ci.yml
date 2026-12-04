@@ -17,6 +17,8 @@ jobs:
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm test
+      - name: Python harness parses
+        run: node scripts/check-harness.mjs | python3 -c "import ast, sys; ast.parse(sys.stdin.read())"
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test

@@ -11,7 +11,8 @@
     "groupby"
   ],
   "languages": [
-    "python"
+    "python",
+    "sql"
   ],
   "dataset": {
     "id": "titanic",
@@ -32,7 +33,8 @@
   },
   "statement": "## Titanic Survival Analysis\n\nThe RMS Titanic sank on April 15, 1912. Of the 2,224 passengers and crew, only 710 survived.\n\nIn this exercise, you'll explore the passenger manifest to understand which characteristics were most associated with survival.\n\n### Tasks\n\n1. **Survival rate by class**: Compute the survival rate (percentage) for each passenger class (`Pclass`). Which class had the highest survival rate?\n\n2. **Gender breakdown**: Calculate the overall survival rate by gender (`Sex`). What is the ratio between female and male survival rates?\n\n3. **Age analysis**: Find the average age of survivors vs non-survivors. Also compute the survival rate for passengers under 18.\n\n4. **Fare and survival**: Is there a correlation between the ticket fare (`Fare`) and survival? Compute the median fare for survivors and non-survivors.\n\n5. **Embarkation port**: Compute the survival rate for each embarkation port (`Embarked`). Which port had the best survival rate?\n\n### Expected output\n\nFor task 1, your output should look like:\n\n```\nPclass  survival_rate\n1       0.629630\n2       0.472826\n3       0.242363\n```",
   "starterCode": {
-    "python": "import pandas as pd\n\n# The dataset is pre-loaded as `df`\n# Columns: PassengerId, Survived, Pclass, Name, Sex, Age, SibSp, Parch, Ticket, Fare, Cabin, Embarked\n\n# Task 1: Survival rate by passenger class\n# survival_by_class = ...\n\n# Task 2: Survival rate by gender\n# survival_by_gender = ...\n\n# Task 3: Average age of survivors vs non-survivors\n# age_analysis = ...\n\n# Task 4: Median fare by survival status\n# fare_analysis = ...\n\n# Task 5: Survival rate by embarkation port\n# survival_by_port = ...\n"
+    "python": "import pandas as pd\n\n# The dataset is pre-loaded as `df`\n# Columns: PassengerId, Survived, Pclass, Name, Sex, Age, SibSp, Parch, Ticket, Fare, Cabin, Embarked\n\n# Task 1: Survival rate by passenger class\n# survival_by_class = ...\n\n# Task 2: Survival rate by gender\n# survival_by_gender = ...\n\n# Task 3: Average age of survivors vs non-survivors\n# age_analysis = ...\n\n# Task 4: Median fare by survival status\n# fare_analysis = ...\n\n# Task 5: Survival rate by embarkation port\n# survival_by_port = ...\n",
+    "sql": "-- The dataset is the table `df` (SQLite)\n-- Columns: PassengerId, Survived, Pclass, Name, Sex, Age, SibSp, Parch, Ticket, Fare, Cabin, Embarked\n\n-- Task 1: Survival rate by passenger class\nSELECT Pclass, AVG(Survived) AS survival_rate\nFROM df\nGROUP BY Pclass\nORDER BY Pclass;\n\n-- Task 2: Survival rate by gender\n\n-- Task 3: Average age of survivors vs non-survivors\n\n-- Task 5: Survival rate by embarkation port\n"
   },
   "hints": [
     "For task 1, use `df.groupby('Pclass')['Survived'].mean()` to compute survival rate per class.",
