@@ -13,6 +13,7 @@ Versioning follows [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH
 
 ### Changed
 - README: live demo link, a table of all 10 exercises (level, dataset, languages, skills), the in-browser Python/SQL runtime and the test setup in the stack, and the roadmap marked with what has shipped; removed the stale "MVP v0.1" status line
+- CONTRIBUTING: the exercise guide now covers checks and their helpers, SQL starters, hints, registering in `lib/exercises.ts`, reference solutions with `scripts/verify-checks.py`, and Parquet/size limits; the old starter template read a CSV even though `df` is pre-loaded
 
 ## [0.9.0] — 2026-12-04
 

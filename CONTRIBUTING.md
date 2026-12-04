@@ -8,7 +8,17 @@ Thank you for contributing! This guide explains how to add exercises, support ne
 
 Exercises live in `data/exercises/`. Each exercise is a JSON file.
 
-### 1. Create the exercise file
+### 1. Pick a dataset that runs in the browser
+
+The code runs on the dataset's **Parquet export** on Hugging Face, so check that it exists and is not gated:
+
+```bash
+curl -s "https://datasets-server.huggingface.co/parquet?dataset=org/dataset-name"
+```
+
+Datasets up to ~40 MB load whole. For bigger ones set `"sampleRows"` in the dataset block: the app then loads a random stratified sample of that many rows, so checks for that exercise must tolerate sampling noise (compare rates with a sensible tolerance, not exact counts).
+
+### 2. Create the exercise file
 
 Create `data/exercises/your-exercise-id.json`:
 
@@ -20,7 +30,7 @@ Create `data/exercises/your-exercise-id.json`:
   "description": "One sentence description of what the user will learn.",
   "difficulty": "beginner",
   "tags": ["pandas", "eda", "filtering"],
-  "languages": ["python"],
+  "languages": ["python", "sql"],
   "dataset": {
     "id": "dataset-id",
     "name": "Dataset Name",
@@ -34,23 +44,33 @@ Create `data/exercises/your-exercise-id.json`:
     "license": "CC0",
     "url": "https://huggingface.co/datasets/org/dataset-name"
   },
-  "statement": "## Your Exercise\n\nWrite the full exercise statement in Markdown...",
+  "statement": "## Your Exercise\n\nContext...\n\n### Tasks\n\n1. **Name**: What to compute, and the variable to store it in (`survival_by_class`).",
   "starterCode": {
-    "python": "import pandas as pd\n\n# Load the dataset\ndf = pd.read_csv('dataset.csv')\n\n# Your code here\n"
+    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df`\n\n# Task 1: ...\n# survival_by_class = ...\n",
+    "sql": "-- The dataset is the table `df` (SQLite)\n\n-- Task 1: ...\n"
   },
-  "hints": [
-    "First hint — vague",
-    "Second hint — more specific",
-    "Third hint — almost the answer"
+  "hints": ["First hint — vague", "Second hint — more specific", "Third hint — almost the answer"],
+  "tests": [
+    {
+      "id": "task-1",
+      "task": "Task 1",
+      "description": "What the check verifies.",
+      "expectedOutput": "What a correct answer prints, plus one line of interpretation.",
+      "check": "s = series(survival_by_class, 'survival_by_class')\nrate(at(s, 1, 'survival_by_class'), 0.6296, 'Survival rate in first class')"
+    }
   ],
   "createdAt": "2026-04-20T00:00:00.000Z",
   "updatedAt": "2026-04-20T00:00:00.000Z"
 }
 ```
 
-### 2. Register the exercise
+- `df` is already loaded: starter code must **not** read files. Tell the learner which variable each task should define.
+- Each `check` is Python that runs after the learner's code, with their variables in scope. Use the helpers in [`public/workers/check_helpers.py`](./public/workers/check_helpers.py): `near(actual, expected, tolerance, label)`, `rate(...)` (accepts 0.27 or 27), `series(value)`, `at(series, key)`, `count(mask_or_frame)` and `labels(...)`; a plain `assert cond, "message"` works too. An undefined variable shows as *To do*, a failed check as *Not yet* with your message.
+- Checks only grade Python runs; SQL runs show their result tables.
 
-Add the exercise entry to `data/exercises/index.json`:
+### 3. Register the exercise
+
+Add the summary to `data/exercises/index.json`:
 
 ```json
 {
@@ -60,7 +80,7 @@ Add the exercise entry to `data/exercises/index.json`:
   "description": "One sentence description.",
   "difficulty": "beginner",
   "tags": ["pandas", "eda"],
-  "languages": ["python"],
+  "languages": ["python", "sql"],
   "datasetId": "dataset-id",
   "datasetName": "Dataset Name",
   "datasetSource": "huggingface",
@@ -69,13 +89,26 @@ Add the exercise entry to `data/exercises/index.json`:
 }
 ```
 
-### 3. Validate locally
+Then import the JSON in `lib/exercises.ts` and add it to `EXERCISE_MAP` (the playground page loads exercises from there).
+
+### 4. Add a reference solution and verify the checks
+
+Write `scripts/solutions/your-exercise-id.py` (and `.sql` if the exercise offers SQL), then run the checks against the real data:
+
+```bash
+pip install pandas pyarrow
+python scripts/verify-checks.py
+```
+
+It downloads each dataset once and fails unless your solution passes every check, the starter code passes none, and the SQL solution runs. Compute the expected numbers from the real data (never by hand) and keep tolerances tight enough to tell a right method from a near miss.
+
+### 5. Try it in the browser
 
 ```bash
 npm run dev
 ```
 
-Navigate to `/exercises/your-exercise-id` and verify the exercise loads correctly.
+Open `/exercises/your-exercise-id`, paste your solution, press **Run ▶** and check that every task shows *Pass*.
 
 ---
 
@@ -112,7 +145,7 @@ Dataset sources are integrated in `lib/datasets.ts`.
 1. Fork the repository
 2. Create a branch: `git checkout -b feat/your-exercise-name`
 3. Add your exercise files
-4. Run `npm run build` and verify it passes
+4. Run `npm run lint`, `npx tsc --noEmit`, `npm test` and `npm run build` (and `python scripts/verify-checks.py` if you touched exercises)
 5. Open a PR with a brief description of the exercise and what it teaches
 
 For bug fixes or feature contributions, open an issue first to discuss.
