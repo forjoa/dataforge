@@ -7,6 +7,8 @@ import sentiment from '../data/exercises/sentiment-distribution.json'
 import housePrices from '../data/exercises/house-price-outliers.json'
 import energyTs from '../data/exercises/energy-time-series-resampling.json'
 import wineQuality from '../data/exercises/wine-quality-groupby.json'
+import penguins from '../data/exercises/penguins-missing-data.json'
+import tips from '../data/exercises/restaurant-tips-pivot.json'
 
 // Zod schema for runtime validation of exercise JSON
 const DatasetMetaSchema = z.object({
@@ -86,6 +88,8 @@ const EXERCISE_MAP: Record<string, unknown> = {
   'house-price-outliers': housePrices,
   'energy-time-series-resampling': energyTs,
   'wine-quality-groupby': wineQuality,
+  'penguins-missing-data': penguins,
+  'restaurant-tips-pivot': tips,
 }
 
 /**

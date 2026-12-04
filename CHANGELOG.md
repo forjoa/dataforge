@@ -9,6 +9,13 @@ Versioning follows [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH
 
 ---
 
+## [0.6.0] — 2026-12-04
+
+### Added
+- Exercise **Penguins: Missing Data and Simpson's Paradox** (intermediate): missing-value audit, crosstab, grouped means, and a bill-length/depth correlation that is negative overall (−0.235) but positive within every species
+- Exercise **Restaurant Tips: Percentages and Pivot Tables** (beginner): derived columns, groupby, `pivot_table` and finding the outlier that skews a mean
+- Both ship with reference solutions and task checks verified on the real data
+
 ## [0.5.1] — 2026-12-04
 
 ### Fixed

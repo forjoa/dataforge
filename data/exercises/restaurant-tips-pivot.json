@@ -1,0 +1,81 @@
+{
+  "id": "restaurant-tips-pivot",
+  "title": "Restaurant Tips: Percentages and Pivot Tables",
+  "slug": "restaurant-tips-pivot",
+  "description": "Turn raw bills into tip percentages and compare days, meals and party sizes with groupby and pivot tables.",
+  "difficulty": "beginner",
+  "tags": [
+    "pandas",
+    "groupby",
+    "pivot-table",
+    "derived-columns"
+  ],
+  "languages": [
+    "python"
+  ],
+  "dataset": {
+    "id": "tips",
+    "name": "Restaurant Tips",
+    "source": "huggingface",
+    "sourceId": "scikit-learn/tips",
+    "description": "244 restaurant bills recorded by one waiter over a few months: total bill, tip, party size, day, meal and whether the party smoked (Bryant & Smith, 1995).",
+    "rows": 244,
+    "columns": 7,
+    "size": "6 KB",
+    "tags": [
+      "tabular",
+      "regression",
+      "beginner"
+    ],
+    "license": "BSD-3-Clause (seaborn-data)",
+    "url": "https://huggingface.co/datasets/scikit-learn/tips"
+  },
+  "statement": "## Restaurant Tips: Percentages and Pivot Tables\n\nA waiter recorded every table they served for a few months: the bill, the tip, the party size, the day and the meal. Raw tips are hard to compare (a big bill means a big tip), so the first step is a derived column.\n\n### Tasks\n\n1. **Tip percentage**: Add a `tip_pct` column to `df`: the tip as a percentage of `total_bill`. What are the mean (`mean_tip_pct`) and median (`median_tip_pct`)? Why do they differ?\n\n2. **By day**: Compute the mean `tip_pct` per day (`tip_pct_by_day`). Which day tips best?\n\n3. **Lunch vs dinner**: Compute the mean `total_bill` per `time` (`bill_by_time`). How much bigger are dinner bills?\n\n4. **Pivot table**: Build `smoker_pivot`, the mean `tip_pct` with days as rows and `smoker` (Yes/No) as columns. On which day do smokers tip most above non-smokers?\n\n5. **The generous outlier**: Find the row with the highest `tip_pct` (`top_tipper`). What was the bill, and how did it skew the mean in task 1?\n",
+  "starterCode": {
+    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df` (244 rows)\n# Columns: total_bill, tip, sex, smoker (Yes/No), day (Thur, Fri, Sat, Sun),\n#          time (Lunch/Dinner), size\n\n# Task 1: Tip percentage\n# df['tip_pct'] = ...\n# mean_tip_pct = ...\n# median_tip_pct = ...\n\n# Task 2: Mean tip percentage per day\n# tip_pct_by_day = ...\n\n# Task 3: Mean bill for lunch vs dinner\n# bill_by_time = ...\n\n# Task 4: Pivot table — days as rows, smoker as columns, mean tip_pct as values\n# smoker_pivot = df.pivot_table(...)\n\n# Task 5: The row with the highest tip percentage\n# top_tipper = ...\n"
+  },
+  "hints": [
+    "For task 1, divide two columns: `df['tip'] / df['total_bill'] * 100`.",
+    "For task 4, `df.pivot_table(index='day', columns='smoker', values='tip_pct', aggfunc='mean')`.",
+    "For task 5, `df.loc[df['tip_pct'].idxmax()]` returns the whole row."
+  ],
+  "tests": [
+    {
+      "id": "task-1",
+      "task": "Task 1",
+      "description": "Tip as a percentage of the bill; mean and median.",
+      "expectedOutput": "mean_tip_pct   ≈ 16.08\nmedian_tip_pct ≈ 15.48\n\nA few very generous tips pull the mean above the median.",
+      "check": "assert 'tip_pct' in df.columns, 'Add a `tip_pct` column to df'\nnear(df['tip_pct'].iloc[0], 1.01 / 16.99 * 100, 0.01, 'tip_pct of the first row (as a percentage)')\nnear(mean_tip_pct, 16.08, 0.01, 'Mean tip percentage')\nnear(median_tip_pct, 15.48, 0.01, 'Median tip percentage')"
+    },
+    {
+      "id": "task-2",
+      "task": "Task 2",
+      "description": "Mean tip percentage per day.",
+      "expectedOutput": "day\nFri     16.99\nSat     15.32\nSun     16.69\nThur    16.13\n\nFriday tips best (but only 19 Friday tables: small sample!).",
+      "check": "s = series(tip_pct_by_day, 'tip_pct_by_day')\nnear(at(s, 'Fri', 'tip_pct_by_day'), 16.99, 0.01, 'Mean tip % on Friday')\nnear(at(s, 'Sat', 'tip_pct_by_day'), 15.32, 0.01, 'Mean tip % on Saturday')"
+    },
+    {
+      "id": "task-3",
+      "task": "Task 3",
+      "description": "Mean total bill for lunch and dinner.",
+      "expectedOutput": "time\nDinner    20.80\nLunch     17.17\n\nDinner bills are about 21% bigger.",
+      "check": "s = series(bill_by_time, 'bill_by_time')\nnear(at(s, 'Dinner', 'bill_by_time'), 20.80, 0.01, 'Mean dinner bill')\nnear(at(s, 'Lunch', 'bill_by_time'), 17.17, 0.01, 'Mean lunch bill')"
+    },
+    {
+      "id": "task-4",
+      "task": "Task 4",
+      "description": "Mean tip percentage by day (rows) and smoker (columns).",
+      "expectedOutput": "smoker     No    Yes\nday\nFri     15.17  17.48\nSat     15.80  14.79\nSun     16.01  18.73\nThur    16.03  16.39\n\nSunday has the biggest gap (+2.7 points for smokers); on Saturday smokers tip less.",
+      "check": "assert isinstance(smoker_pivot, pd.DataFrame), '`smoker_pivot` should be a DataFrame (use pivot_table)'\nnear(smoker_pivot.loc['Sun', 'Yes'], 18.73, 0.01, 'Sunday, smokers')\nnear(smoker_pivot.loc['Sat', 'No'], 15.80, 0.01, 'Saturday, non-smokers')"
+    },
+    {
+      "id": "task-5",
+      "task": "Task 5",
+      "description": "The row with the highest tip percentage.",
+      "expectedOutput": "total_bill     7.25\ntip            5.15\nsmoker          Yes\nday             Sun\ntime         Dinner\nsize              2\ntip_pct      71.03\n\nA $5.15 tip on a $7.25 bill: one row like this lifts the mean noticeably.",
+      "check": "row = top_tipper.iloc[0] if isinstance(top_tipper, pd.DataFrame) else top_tipper\nnear(row['total_bill'], 7.25, 0.001, 'Bill of the most generous table')\nnear(row['tip'], 5.15, 0.001, 'Tip of the most generous table')"
+    }
+  ],
+  "createdAt": "2026-12-04T00:00:00.000Z",
+  "updatedAt": "2026-12-04T00:00:00.000Z"
+}

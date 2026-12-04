@@ -123,5 +123,47 @@
     "datasetSource": "huggingface",
     "createdAt": "2026-04-20T00:00:00.000Z",
     "updatedAt": "2026-04-20T00:00:00.000Z"
+  },
+  {
+    "id": "restaurant-tips-pivot",
+    "title": "Restaurant Tips: Percentages and Pivot Tables",
+    "slug": "restaurant-tips-pivot",
+    "description": "Turn raw bills into tip percentages and compare days, meals and party sizes with groupby and pivot tables.",
+    "difficulty": "beginner",
+    "tags": [
+      "pandas",
+      "groupby",
+      "pivot-table",
+      "derived-columns"
+    ],
+    "languages": [
+      "python"
+    ],
+    "datasetId": "tips",
+    "datasetName": "Restaurant Tips",
+    "datasetSource": "huggingface",
+    "createdAt": "2026-12-04T00:00:00.000Z",
+    "updatedAt": "2026-12-04T00:00:00.000Z"
+  },
+  {
+    "id": "penguins-missing-data",
+    "title": "Penguins: Missing Data and Simpson's Paradox",
+    "slug": "penguins-missing-data",
+    "description": "Audit missing values in the Palmer Penguins data, compare species, and discover a correlation that flips sign once you group.",
+    "difficulty": "intermediate",
+    "tags": [
+      "pandas",
+      "missing-data",
+      "groupby",
+      "correlation"
+    ],
+    "languages": [
+      "python"
+    ],
+    "datasetId": "palmer-penguins",
+    "datasetName": "Palmer Penguins",
+    "datasetSource": "huggingface",
+    "createdAt": "2026-12-04T00:00:00.000Z",
+    "updatedAt": "2026-12-04T00:00:00.000Z"
   }
 ]
