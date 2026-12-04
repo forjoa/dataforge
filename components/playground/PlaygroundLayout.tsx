@@ -46,15 +46,15 @@ export function PlaygroundLayout({ exercise }: PlaygroundLayoutProps) {
   const [verifyOpen, setVerifyOpen] = useState(false)
 
   return (
-    <div className="flex h-[calc(100vh-3rem)] mt-12">
-      {/* Left panel — 40% */}
+    <div className="flex flex-col md:flex-row h-[calc(100dvh-3rem)] mt-12">
+      {/* Left panel — 40% on desktop; stacked on top (40% of the height) on phones */}
       <div
-        className="w-2/5 shrink-0 flex flex-col border-r overflow-hidden"
+        className="h-[40%] md:h-auto w-full md:w-2/5 shrink-0 flex flex-col border-b md:border-b-0 md:border-r overflow-hidden"
         style={{ borderColor: 'var(--border)' }}
       >
         {/* Exercise header */}
         <div
-          className="px-6 py-4 border-b shrink-0"
+          className="px-4 py-3 md:px-6 md:py-4 border-b shrink-0"
           style={{ borderColor: 'var(--border)', backgroundColor: 'var(--muted-bg)' }}
         >
           <div className="flex items-start justify-between gap-3 mb-2">
@@ -63,7 +63,7 @@ export function PlaygroundLayout({ exercise }: PlaygroundLayoutProps) {
             </h1>
             <DifficultyBadge difficulty={exercise.difficulty} />
           </div>
-          <div className="flex flex-wrap gap-1 mt-2">
+          <div className="hidden md:flex flex-wrap gap-1 mt-2">
             {exercise.tags.map((tag) => (
               <TagBadge key={tag} tag={tag} />
             ))}
@@ -103,7 +103,7 @@ export function PlaygroundLayout({ exercise }: PlaygroundLayoutProps) {
       </div>
 
       {/* Right panel — 60% */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         <div className="flex-1 overflow-hidden">
           <CodeEditor
             code={code}

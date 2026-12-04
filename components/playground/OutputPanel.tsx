@@ -30,7 +30,7 @@ export function OutputPanel({ state, onStop, onClear }: OutputPanelProps) {
 
   return (
     <section
-      className="flex flex-col h-64 shrink-0 border-t"
+      className="flex flex-col h-40 md:h-64 shrink-0 border-t"
       style={{ borderColor: 'var(--border-strong)' }}
       aria-label="Code output"
     >
