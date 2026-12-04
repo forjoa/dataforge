@@ -4,22 +4,33 @@
   "slug": "house-price-outliers",
   "description": "Identify and characterize outlier properties in the Ames housing dataset using IQR and Z-score methods.",
   "difficulty": "advanced",
-  "tags": ["pandas", "outliers", "statistics", "cleaning"],
-  "languages": ["python"],
+  "tags": [
+    "pandas",
+    "outliers",
+    "statistics",
+    "cleaning"
+  ],
+  "languages": [
+    "python"
+  ],
   "dataset": {
     "id": "house-prices",
-    "name": "House Prices (Ames)",
+    "name": "House Prices (Ames, Kaggle split)",
     "source": "huggingface",
-    "sourceId": "emilhvitfeldt/ames",
-    "description": "Ames, Iowa housing dataset with 79 features and 2,930 observations of residential properties.",
-    "rows": 2930,
-    "columns": 79,
-    "size": "1.2 MB",
-    "tags": ["tabular", "regression", "real-estate"],
-    "license": "CC0",
-    "url": "https://huggingface.co/datasets/emilhvitfeldt/ames"
+    "sourceId": "AnDrEw0203/advanced_house_prices",
+    "description": "Kaggle \"House Prices: Advanced Regression Techniques\" training set: 1,460 homes in Ames, Iowa, with 79 features and the sale price.",
+    "rows": 1460,
+    "columns": 81,
+    "size": "165 KB",
+    "tags": [
+      "tabular",
+      "regression",
+      "real-estate"
+    ],
+    "license": "MIT",
+    "url": "https://huggingface.co/datasets/AnDrEw0203/advanced_house_prices"
   },
-  "statement": "## House Price Outlier Detection\n\nThe Ames housing dataset contains detailed information about 2,930 residential properties. Outlier detection is a critical step before building any price prediction model.\n\n### Tasks\n\n1. **IQR method**: Apply the IQR outlier detection method to `SalePrice`. Define outliers as values below `Q1 - 1.5*IQR` or above `Q3 + 1.5*IQR`. How many outliers are there?\n\n2. **Z-score method**: Apply Z-score outlier detection (threshold = 3) to `SalePrice`. Compare the results with the IQR method — do they agree?\n\n3. **Multivariate outliers**: A simple multivariate approach: find properties that are outliers in *both* `SalePrice` and `GrLivArea` (above-ground living area). These are the most suspicious data points.\n\n4. **Outlier profiling**: For the IQR outliers identified in task 1, compute the distribution across `Neighborhood`. Are outliers concentrated in specific neighborhoods?\n\n5. **Missing data interaction**: Compute the percentage of missing values for each column. Which columns have more than 30% missing? Should these columns be dropped before modeling?",
+  "statement": "## House Price Outlier Detection\n\nThe Ames housing dataset contains detailed information about 1,460 residential properties (the Kaggle training split). Outlier detection is a critical step before building any price prediction model.\n\n### Tasks\n\n1. **IQR method**: Apply the IQR outlier detection method to `SalePrice`. Define outliers as values below `Q1 - 1.5*IQR` or above `Q3 + 1.5*IQR`. How many outliers are there?\n\n2. **Z-score method**: Apply Z-score outlier detection (threshold = 3) to `SalePrice`. Compare the results with the IQR method — do they agree?\n\n3. **Multivariate outliers**: A simple multivariate approach: find properties that are outliers in *both* `SalePrice` and `GrLivArea` (above-ground living area). These are the most suspicious data points.\n\n4. **Outlier profiling**: For the IQR outliers identified in task 1, compute the distribution across `Neighborhood`. Are outliers concentrated in specific neighborhoods?\n\n5. **Missing data interaction**: Compute the percentage of missing values for each column. Which columns have more than 30% missing? Should these columns be dropped before modeling?",
   "starterCode": {
     "python": "import pandas as pd\nimport numpy as np\n\n# Dataset pre-loaded as `df`\n# Key columns: SalePrice, GrLivArea, Neighborhood, OverallQual, YearBuilt, ...\n\n# Task 1: IQR outlier detection on SalePrice\n# Q1 = df['SalePrice'].quantile(0.25)\n# Q3 = ...\n# IQR = ...\n# iqr_outliers = ...\n\n# Task 2: Z-score method on SalePrice\n# z_scores = ...\n# zscore_outliers = ...\n\n# Task 3: Multivariate outliers (SalePrice + GrLivArea)\n# both_outliers = ...\n\n# Task 4: Outlier distribution by Neighborhood\n# outlier_neighborhoods = ...\n\n# Task 5: Missing data audit\n# missing_pct = ...\n# high_missing = ...\n"
   },
@@ -35,31 +46,31 @@
       "id": "task-1",
       "task": "Task 1",
       "description": "IQR outlier count on SalePrice. Expect ~115–130 outliers.",
-      "expectedOutput": "Q1: $129,500  Q3: $213,500  IQR: $84,000\nLower fence: $3,500  Upper fence: $339,500\nIQR outliers: ~127 properties"
+      "expectedOutput": "Q1: $129,975  Q3: $214,000  IQR: $84,025\nLower fence: $3,937.50  Upper fence: $340,037.50\nIQR outliers: 61 properties (all above the upper fence)"
     },
     {
       "id": "task-2",
       "task": "Task 2",
       "description": "Z-score outliers (|z| > 3) on SalePrice vs IQR method.",
-      "expectedOutput": "Z-score outliers: ~10–15 properties\nIQR method is more sensitive (catches more extreme values)\nThe two sets largely overlap at the high end"
+      "expectedOutput": "Z-score outliers (|z| > 3): 22 properties\nIQR is more sensitive (61 vs 22); every z-score outlier is also an IQR outlier"
     },
     {
       "id": "task-3",
       "task": "Task 3",
       "description": "Properties outlier in BOTH SalePrice and GrLivArea.",
-      "expectedOutput": "~5–10 properties are outliers in both dimensions\nThese typically have GrLivArea > 4,000 sq ft with unusually low prices — likely data entry errors"
+      "expectedOutput": "15 properties are IQR outliers in both SalePrice and GrLivArea\n(GrLivArea fences computed the same way: Q1 - 1.5*IQR, Q3 + 1.5*IQR)"
     },
     {
       "id": "task-4",
       "task": "Task 4",
       "description": "IQR outliers distributed by Neighborhood.",
-      "expectedOutput": "Top neighborhoods with outliers:\nNorthRidge (NridgHt): ~20+\nStone Bridge (StoneBr): ~15+\nOther upscale neighborhoods account for most outliers"
+      "expectedOutput": "Top neighborhoods among the 61 IQR outliers:\nNridgHt: 27\nNoRidge: 11\nStoneBr: 9\nThe upscale north-side neighborhoods hold ~77% of them"
     },
     {
       "id": "task-5",
       "task": "Task 5",
       "description": "Columns with > 30% missing values. Should be dropped before modeling.",
-      "expectedOutput": "Columns > 30% missing:\n- Alley:     ~93.2%\n- PoolQC:    ~99.5%\n- Fence:     ~80.4%\n- MiscFeature: ~96.4%\n\nThese 4 columns should be dropped or treated as categorical 'None'."
+      "expectedOutput": "Columns > 30% missing:\n- PoolQC:      99.5%\n- MiscFeature: 96.3%\n- Alley:       93.8%\n- Fence:       80.8%\n- MasVnrType:  59.7%\n- FireplaceQu: 47.3%\n\nMost of these encode 'feature absent' (no pool, no alley…), so treat NaN as a 'None' category rather than dropping blindly."
     }
   ]
 }

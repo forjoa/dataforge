@@ -4,24 +4,35 @@
   "slug": "energy-time-series-resampling",
   "description": "Resample hourly energy consumption data to daily and weekly aggregations using pandas.",
   "difficulty": "intermediate",
-  "tags": ["pandas", "time-series", "resampling", "aggregation"],
-  "languages": ["python"],
+  "tags": [
+    "pandas",
+    "time-series",
+    "resampling",
+    "aggregation"
+  ],
+  "languages": [
+    "python"
+  ],
   "dataset": {
     "id": "energy-consumption",
-    "name": "Hourly Energy Consumption",
+    "name": "Hourly Electricity Demand (Brazil)",
     "source": "huggingface",
-    "sourceId": "EDS-lab/electricity-demand",
-    "description": "Hourly electricity demand data across multiple regions, useful for time series analysis and forecasting.",
-    "rows": 145366,
+    "sourceId": "SamuelM0422/Hourly-Electricity-Demand-Brazil-Dataset",
+    "description": "Hourly electricity load (average MW) for Brazil's four grid subsystems, January 2020 to April 2025, from the national grid operator (ONS).",
+    "rows": 185280,
     "columns": 4,
-    "size": "8 MB",
-    "tags": ["time-series", "energy", "forecasting"],
+    "size": "2.3 MB",
+    "tags": [
+      "time-series",
+      "energy",
+      "forecasting"
+    ],
     "license": "CC BY 4.0",
-    "url": "https://huggingface.co/datasets/EDS-lab/electricity-demand"
+    "url": "https://huggingface.co/datasets/SamuelM0422/Hourly-Electricity-Demand-Brazil-Dataset"
   },
-  "statement": "## Energy Consumption Time Series Resampling\n\nTime series resampling is one of the most common operations in energy data analysis. You'll work with hourly electricity demand data and produce meaningful aggregations.\n\n### Tasks\n\n1. **Parse timestamps**: Ensure the datetime column is correctly parsed. Set it as the index. Check the frequency — is the data truly hourly?\n\n2. **Daily resampling**: Resample to daily frequency using `sum` for total consumption and `mean` for average hourly consumption. Which day had the highest total demand?\n\n3. **Weekly patterns**: Compute the average hourly consumption for each day of the week (Monday–Sunday). Is there a clear weekday vs weekend pattern?\n\n4. **Monthly aggregation**: Compute total monthly consumption. Plot-ready: output a DataFrame with month as index and total_kwh as column.\n\n5. **Rolling average**: Compute a 7-day rolling average of daily consumption. This smooths out weekday/weekend noise. Output the first 30 daily rows with the rolling average column added.",
+  "statement": "## Energy Consumption Time Series Resampling\n\nTime series resampling is one of the most common operations in energy data analysis. You'll work with hourly electricity demand for Brazil's four grid subsystems (2020–2025) and produce meaningful aggregations. Sum the subsystems per hour to get national demand.\n\n### Tasks\n\n1. **Parse timestamps**: Ensure the datetime column is correctly parsed. Set it as the index. Check the frequency — is the data truly hourly?\n\n2. **Daily resampling**: Resample to daily frequency using `sum` for total consumption and `mean` for average hourly consumption. Which day had the highest total demand?\n\n3. **Weekly patterns**: Compute the average hourly consumption for each day of the week (Monday–Sunday). Is there a clear weekday vs weekend pattern?\n\n4. **Monthly aggregation**: Compute total monthly consumption. Plot-ready: output a DataFrame with month as index and total_kwh as column.\n\n5. **Rolling average**: Compute a 7-day rolling average of daily consumption. This smooths out weekday/weekend noise. Output the first 30 daily rows with the rolling average column added.",
   "starterCode": {
-    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df`\n# Expected columns include a datetime column and a numeric demand/consumption column\n# Adjust column names to match the actual dataset after inspecting df.head()\n\n# Task 1: Parse and set datetime index\n# df['datetime'] = pd.to_datetime(df['datetime_column'])\n# df = df.set_index('datetime')\n# Check frequency: df.index.freq or df.index.diff().value_counts()\n\n# Task 2: Daily resampling\n# daily = df['demand_column'].resample('D').agg(['sum', 'mean'])\n\n# Task 3: Day-of-week patterns\n# df['day_of_week'] = df.index.day_name()\n# dow_pattern = ...\n\n# Task 4: Monthly aggregation\n# monthly = ...\n\n# Task 5: 7-day rolling average on daily data\n# daily_rolling = ...\n"
+    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df`\n# Columns: id_subsistema (N, NE, S, SE), nom_subsistema, din_instante (hourly timestamp),\n#          val_cargaenergiahomwmed (average load in MW for that hour)\n# There is one row per subsystem per hour: sum the four to get national demand.\n\n# Task 1: Parse and set datetime index (national total per hour)\n# national = df.groupby('din_instante')['val_cargaenergiahomwmed'].sum()\n# Check frequency: pd.infer_freq(national.index[:100])\n\n# Task 2: Daily resampling\n# daily = national.resample('D').agg(['sum', 'mean'])\n\n# Task 3: Day-of-week patterns\n# dow_pattern = ...\n\n# Task 4: Monthly aggregation\n# monthly = ...\n\n# Task 5: 7-day rolling average on daily data\n# daily['rolling_7d'] = ...\n"
   },
   "hints": [
     "For task 1: Use `pd.to_datetime()` and then `.set_index()`. To check frequency: `pd.infer_freq(df.index)` or `df.index.to_series().diff().value_counts().head()`.",
@@ -35,31 +46,31 @@
       "id": "task-1",
       "task": "Task 1",
       "description": "Datetime parsed and set as index. Frequency check.",
-      "expectedOutput": "Inferred frequency: 'H' (hourly)\nIndex dtype: datetime64[ns]\nNo duplicate timestamps expected"
+      "expectedOutput": "185,280 rows = 46,320 hours × 4 subsystems\nAfter summing per hour: inferred frequency 'h' (hourly), no duplicate timestamps\nRange: 2020-01-01 00:00 → 2025-04-13 23:00"
     },
     {
       "id": "task-2",
       "task": "Task 2",
       "description": "Daily resampling — day with highest total demand.",
-      "expectedOutput": "daily.columns: ['sum', 'mean']\nPeak consumption day: varies by region/year\nExpect a winter weekday with peak demand"
+      "expectedOutput": "daily.columns: ['sum', 'mean']\nPeak day: 2025-02-26 (≈2,301,138 MWh) — a late-summer heatwave weekday"
     },
     {
       "id": "task-3",
       "task": "Task 3",
       "description": "Average hourly consumption by day of week.",
-      "expectedOutput": "Weekdays (Mon–Fri): consistently higher consumption\nSaturday / Sunday: ~10–20% lower than peak weekday\nClear weekday vs weekend pattern expected"
+      "expectedOutput": "Average national load by day (MW):\nThursday 74,422 · Wednesday 74,409 · Tuesday 74,188 · Friday 73,761 · Monday 72,483\nSaturday 68,197 · Sunday 62,766 → Sunday is ~16% below the weekday peak"
     },
     {
       "id": "task-4",
       "task": "Task 4",
       "description": "Monthly total consumption DataFrame.",
-      "expectedOutput": "monthly.index: DatetimeIndex (monthly freq 'MS' or 'M')\nmonthly.columns: ['total_kwh'] or similar\nWinter months (Dec–Feb) should show highest totals"
+      "expectedOutput": "monthly.index: DatetimeIndex (freq 'MS')\nHighest months on average: March, January, December — Brazil's summer (southern hemisphere), when air-conditioning drives demand"
     },
     {
       "id": "task-5",
       "task": "Task 5",
       "description": "7-day rolling average on daily data, first 30 rows.",
-      "expectedOutput": "First 6 rows: rolling_avg = NaN (window not yet full)\nRow 7+: smoothed values averaging out weekday/weekend noise\nColumn added: 'rolling_7d' or similar"
+      "expectedOutput": "First 6 rows: rolling_7d = NaN (window not yet full)\nFrom row 7: smoothed values without the weekday/weekend sawtooth"
     }
   ]
 }

@@ -4,24 +4,36 @@
   "slug": "sentiment-distribution",
   "description": "Analyze the distribution of positive and negative sentiments in a large Twitter dataset.",
   "difficulty": "intermediate",
-  "tags": ["pandas", "nlp", "distribution", "value-counts"],
-  "languages": ["python"],
+  "tags": [
+    "pandas",
+    "nlp",
+    "distribution",
+    "value-counts"
+  ],
+  "languages": [
+    "python"
+  ],
   "dataset": {
     "id": "sentiment140",
     "name": "Sentiment140",
     "source": "huggingface",
-    "sourceId": "sentiment140",
+    "sourceId": "BrianLeung/sentiment140-csv",
     "description": "1.6 million tweets labeled as positive or negative sentiment, collected in 2009.",
     "rows": 1600000,
     "columns": 6,
     "size": "238 MB",
-    "tags": ["nlp", "text", "sentiment", "twitter"],
+    "tags": [
+      "nlp",
+      "text",
+      "sentiment",
+      "twitter"
+    ],
     "license": "CC BY",
-    "url": "https://huggingface.co/datasets/sentiment140"
+    "url": "https://huggingface.co/datasets/BrianLeung/sentiment140-csv"
   },
-  "statement": "## Sentiment Distribution Analysis\n\nSentiment140 contains 1.6 million tweets with binary sentiment labels: 0 (negative) and 4 (positive). It was created by Stanford researchers using emoticons as distant supervision.\n\n### Tasks\n\n1. **Label balance**: How balanced is the dataset? Compute the percentage of positive vs negative samples.\n\n2. **User activity**: Which are the top 10 most active users (by tweet count)? Is there a correlation between user activity and sentiment?\n\n3. **Text length**: Compute the distribution of tweet lengths (character count) for positive vs negative tweets. Is there a difference?\n\n4. **Time patterns**: Parse the `date` column and analyze whether sentiment varies by hour of day or day of week.\n\n5. **Cleaning audit**: How many tweets contain URLs? How many contain `@` mentions? Compute these as percentages of the total dataset.",
+  "statement": "## Sentiment Distribution Analysis\n\nSentiment140 contains 1.6 million tweets (the playground loads a random sample of 5,000) with binary sentiment labels: 0 (negative) and 4 (positive). It was created by Stanford researchers using emoticons as distant supervision.\n\n### Tasks\n\n1. **Label balance**: How balanced is the dataset? Compute the percentage of positive vs negative samples.\n\n2. **User activity**: Which are the top 10 most active users (by tweet count)? Is there a correlation between user activity and sentiment?\n\n3. **Text length**: Compute the distribution of tweet lengths (character count) for positive vs negative tweets. Is there a difference?\n\n4. **Time patterns**: Parse the `Date` column and analyze whether sentiment varies by hour of day or day of week.\n\n5. **Cleaning audit**: How many tweets contain URLs? How many contain `@` mentions? Compute these as percentages of the total dataset.",
   "starterCode": {
-    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df`\n# Columns: sentiment (0=negative, 4=positive), ids, date, flag, user, text\n# Note: this is a large dataset — work with a sample if needed:\n# df_sample = df.sample(n=10000, random_state=42)\n\n# Task 1: Label balance\n# balance = ...\n\n# Task 2: Top 10 users by activity + sentiment correlation\n# top_users = ...\n\n# Task 3: Tweet length distribution by sentiment\n# df['text_length'] = ...\n# length_stats = ...\n\n# Task 4: Sentiment by time (parse date first)\n# df['date_parsed'] = pd.to_datetime(df['date'], ...)\n# time_patterns = ...\n\n# Task 5: URL and mention prevalence\n# url_count = ...\n# mention_count = ...\n"
+    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df`: a random sample of 5,000 tweets (the full set has 1.6 million)\n# Columns: Label (0=negative, 4=positive), ID, Date, Flag, User, Text\n\n# Task 1: Label balance\n# balance = ...\n\n# Task 2: Top 10 users by activity + sentiment\n# top_users = ...\n\n# Task 3: Tweet length distribution by sentiment\n# df['text_length'] = ...\n# length_stats = ...\n\n# Task 4: Sentiment by time (Date looks like 'Mon May 04 00:27:15 PDT 2009')\n# df['date_parsed'] = pd.to_datetime(df['Date'].str.replace(' PDT', ''), format='%a %b %d %H:%M:%S %Y')\n# time_patterns = ...\n\n# Task 5: URL and mention prevalence\n# url_pct = ...\n# mention_pct = ...\n"
   },
   "hints": [
     "For task 1, use `df['sentiment'].value_counts(normalize=True)` to get proportions directly.",
@@ -35,31 +47,31 @@
       "id": "task-1",
       "task": "Task 1",
       "description": "Label balance: positive vs negative percentage.",
-      "expectedOutput": "sentiment\n0 (negative)   50.0%\n4 (positive)   50.0%\n\nThe dataset is perfectly balanced by design."
+      "expectedOutput": "Label\n0 (negative)   ~50%\n4 (positive)   ~50%\n\nThe full dataset is exactly 800,000 / 800,000; a random sample lands within a point or two."
     },
     {
       "id": "task-2",
       "task": "Task 2",
       "description": "Top 10 most active users by tweet count.",
-      "expectedOutput": "Top users each have 100+ tweets in the dataset.\nSentiment distribution for top users varies widely — no consistent bias toward positive or negative."
+      "expectedOutput": "In a 5,000-tweet sample almost every user appears once — activity needs the full set.\nFull dataset top users: lost_dog (549), webwoke (345), tweetpet (310)…; several are bots that always post the same text."
     },
     {
       "id": "task-3",
       "task": "Task 3",
       "description": "Tweet length distribution: positive vs negative.",
-      "expectedOutput": "Negative tweets — mean length: ~72 chars\nPositive tweets — mean length: ~70 chars\n\nDifference is minimal; both follow similar right-skewed distributions."
+      "expectedOutput": "Mean length: negative ~74 chars, positive ~74 chars\nNo meaningful difference; both distributions are capped by the 140-character limit."
     },
     {
       "id": "task-4",
       "task": "Task 4",
       "description": "Sentiment by hour of day / day of week.",
-      "expectedOutput": "Slight positive sentiment peak in early afternoon hours.\nWeekend tweets trend marginally more positive than weekday tweets.\n(Patterns are subtle — the dataset is noisy.)"
+      "expectedOutput": "Day of week looks dramatic (e.g. Thursday ~24% positive vs Sunday ~58% on the full set),\nbut that is a collection artifact: tweets were gathered in batches on different days.\nAlways check how a dataset was built before reading patterns into it."
     },
     {
       "id": "task-5",
       "task": "Task 5",
       "description": "Percentage of tweets with URLs and @ mentions.",
-      "expectedOutput": "Tweets with URLs:     ~28–32%\nTweets with mentions: ~50–55%\n(Computed on 10k sample — exact values vary slightly)"
+      "expectedOutput": "Tweets with URLs (http/www):  ~4–5%\nTweets with @mentions:        ~47%"
     }
   ]
 }

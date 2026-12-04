@@ -4,20 +4,31 @@
   "slug": "titanic-survival-analysis",
   "description": "Explore the Titanic dataset to understand which passenger characteristics were most associated with survival.",
   "difficulty": "beginner",
-  "tags": ["pandas", "eda", "filtering", "groupby"],
-  "languages": ["python"],
+  "tags": [
+    "pandas",
+    "eda",
+    "filtering",
+    "groupby"
+  ],
+  "languages": [
+    "python"
+  ],
   "dataset": {
     "id": "titanic",
     "name": "Titanic",
     "source": "huggingface",
-    "sourceId": "mstz/titanic",
+    "sourceId": "phihung/titanic",
     "description": "The Titanic passenger manifest with survival outcomes, demographics, and ticket information.",
     "rows": 891,
     "columns": 12,
     "size": "60 KB",
-    "tags": ["tabular", "classification", "binary"],
+    "tags": [
+      "tabular",
+      "classification",
+      "binary"
+    ],
     "license": "CC0",
-    "url": "https://huggingface.co/datasets/mstz/titanic"
+    "url": "https://huggingface.co/datasets/phihung/titanic"
   },
   "statement": "## Titanic Survival Analysis\n\nThe RMS Titanic sank on April 15, 1912. Of the 2,224 passengers and crew, only 710 survived.\n\nIn this exercise, you'll explore the passenger manifest to understand which characteristics were most associated with survival.\n\n### Tasks\n\n1. **Survival rate by class**: Compute the survival rate (percentage) for each passenger class (`Pclass`). Which class had the highest survival rate?\n\n2. **Gender breakdown**: Calculate the overall survival rate by gender (`Sex`). What is the ratio between female and male survival rates?\n\n3. **Age analysis**: Find the average age of survivors vs non-survivors. Also compute the survival rate for passengers under 18.\n\n4. **Fare and survival**: Is there a correlation between the ticket fare (`Fare`) and survival? Compute the median fare for survivors and non-survivors.\n\n5. **Embarkation port**: Compute the survival rate for each embarkation port (`Embarked`). Which port had the best survival rate?\n\n### Expected output\n\nFor task 1, your output should look like:\n\n```\nPclass  survival_rate\n1       0.629630\n2       0.472826\n3       0.242363\n```",
   "starterCode": {

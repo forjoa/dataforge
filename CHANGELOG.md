@@ -9,6 +9,14 @@ Versioning follows [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH
 
 ---
 
+## [0.1.3] — 2026-12-04
+
+### Fixed
+- Dataset previews for five of the six exercises were failing: their Hugging Face sources were renamed, gated or relied on dataset scripts the Datasets Server no longer runs. They now point to working mirrors (Titanic, red wine quality, Kaggle Ames house prices, Sentiment140, hourly Brazilian electricity demand)
+- Expected outputs recomputed against the real data: wine tasks 3–5 had wrong values, the Sentiment140 URL share was ~30% instead of ~5%, and the house-price and energy exercises now match their new datasets
+- Navbar GitHub link pointed to an unrelated repository
+- Accessibility: muted labels meet WCAG AA contrast; exercise card titles are h2 so heading order is valid
+
 ## [0.1.2] — 2026-12-03
 
 ### Fixed

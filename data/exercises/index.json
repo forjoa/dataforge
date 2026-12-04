@@ -5,8 +5,15 @@
     "slug": "titanic-survival-analysis",
     "description": "Explore the Titanic dataset to understand which passenger characteristics were most associated with survival.",
     "difficulty": "beginner",
-    "tags": ["pandas", "eda", "filtering", "groupby"],
-    "languages": ["python"],
+    "tags": [
+      "pandas",
+      "eda",
+      "filtering",
+      "groupby"
+    ],
+    "languages": [
+      "python"
+    ],
     "datasetId": "titanic",
     "datasetName": "Titanic",
     "datasetSource": "huggingface",
@@ -19,8 +26,14 @@
     "slug": "iris-species-classification",
     "description": "Compute descriptive statistics and visualize feature distributions for the classic Iris dataset.",
     "difficulty": "beginner",
-    "tags": ["pandas", "statistics", "eda"],
-    "languages": ["python"],
+    "tags": [
+      "pandas",
+      "statistics",
+      "eda"
+    ],
+    "languages": [
+      "python"
+    ],
     "datasetId": "iris",
     "datasetName": "Iris",
     "datasetSource": "huggingface",
@@ -33,8 +46,15 @@
     "slug": "sentiment-distribution",
     "description": "Analyze the distribution of positive and negative sentiments in a large Twitter dataset.",
     "difficulty": "intermediate",
-    "tags": ["pandas", "nlp", "distribution", "value-counts"],
-    "languages": ["python"],
+    "tags": [
+      "pandas",
+      "nlp",
+      "distribution",
+      "value-counts"
+    ],
+    "languages": [
+      "python"
+    ],
     "datasetId": "sentiment140",
     "datasetName": "Sentiment140",
     "datasetSource": "huggingface",
@@ -45,10 +65,17 @@
     "id": "house-price-outliers",
     "title": "House Price Outlier Detection",
     "slug": "house-price-outliers",
-    "description": "Identify and characterize outlier properties in the Ames housing dataset using IQR and Z-score methods.",
+    "description": "Identify and characterize outlier properties in the Ames housing data (Kaggle split) using IQR and Z-score methods.",
     "difficulty": "advanced",
-    "tags": ["pandas", "outliers", "statistics", "cleaning"],
-    "languages": ["python"],
+    "tags": [
+      "pandas",
+      "outliers",
+      "statistics",
+      "cleaning"
+    ],
+    "languages": [
+      "python"
+    ],
     "datasetId": "house-prices",
     "datasetName": "House Prices (Ames)",
     "datasetSource": "huggingface",
@@ -61,8 +88,15 @@
     "slug": "energy-time-series-resampling",
     "description": "Resample hourly energy consumption data to daily and weekly aggregations using pandas.",
     "difficulty": "intermediate",
-    "tags": ["pandas", "time-series", "resampling", "aggregation"],
-    "languages": ["python"],
+    "tags": [
+      "pandas",
+      "time-series",
+      "resampling",
+      "aggregation"
+    ],
+    "languages": [
+      "python"
+    ],
     "datasetId": "energy-consumption",
     "datasetName": "Hourly Energy Consumption",
     "datasetSource": "huggingface",
@@ -75,8 +109,15 @@
     "slug": "wine-quality-groupby",
     "description": "Use groupby operations to compare the chemical properties of wines across quality ratings.",
     "difficulty": "intermediate",
-    "tags": ["pandas", "groupby", "aggregation", "eda"],
-    "languages": ["python"],
+    "tags": [
+      "pandas",
+      "groupby",
+      "aggregation",
+      "eda"
+    ],
+    "languages": [
+      "python"
+    ],
     "datasetId": "wine-quality",
     "datasetName": "Wine Quality",
     "datasetSource": "huggingface",

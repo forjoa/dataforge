@@ -22,7 +22,7 @@ export function Navbar() {
           Exercises
         </Link>
         <a
-          href="https://github.com/dataforge/dataforge"
+          href="https://github.com/forjoa/dataforge"
           target="_blank"
           rel="noopener noreferrer"
           className="text-xs tracking-ui uppercase opacity-60 hover:opacity-100 transition-opacity"
