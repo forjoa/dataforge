@@ -129,13 +129,14 @@ export function pickParquetFiles(files: ParquetFile[]): ParquetFile[] {
 }
 
 /**
- * Distinct, page-aligned row offsets spread at random across a dataset, so that `count`
- * rows can be fetched as `count / pageSize` pages of the /rows API.
+ * Page-aligned row offsets for a stratified random sample: the dataset is split into equal
+ * strata and one random page is taken from each. Many datasets are sorted (Sentiment140 lists
+ * every negative tweet first), so purely random pages would skew the sample.
  * @param totalRows - Rows in the dataset
  * @param count - Rows wanted in the sample
  * @param pageSize - Rows per /rows request (the API allows up to 100)
  * @param random - Source of randomness in [0, 1), injectable for tests
- * @returns Sorted offsets
+ * @returns Distinct offsets in ascending order
  */
 export function sampleOffsets(
   totalRows: number,
@@ -145,10 +146,13 @@ export function sampleOffsets(
 ): number[] {
   const pages = Math.ceil(totalRows / pageSize)
   const wanted = Math.min(pages, Math.ceil(count / pageSize))
-  const picked = new Set<number>()
-  // With wanted <= pages this terminates; rejection sampling is fine for the small counts used
-  while (picked.size < wanted) picked.add(Math.floor(random() * pages))
-  return [...picked].sort((a, b) => a - b).map((page) => page * pageSize)
+  const offsets: number[] = []
+  for (let stratum = 0; stratum < wanted; stratum++) {
+    const first = Math.floor((stratum * pages) / wanted)
+    const end = Math.floor(((stratum + 1) * pages) / wanted)
+    offsets.push((first + Math.floor(random() * (end - first))) * pageSize)
+  }
+  return offsets
 }
 
 async function fetchRowsPage(sourceId: string, offset: number, length: number): Promise<DatasetRow[]> {

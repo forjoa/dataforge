@@ -39,9 +39,12 @@ describe('sampleOffsets', () => {
     expect(sampleOffsets(250, 5000, 100)).toEqual([0, 100, 200])
   })
 
-  it('is deterministic with an injected random source', () => {
-    let i = 0
-    const values = [0.5, 0.5, 0.1]
-    expect(sampleOffsets(1000, 200, 100, () => values[i++ % values.length])).toEqual([100, 500])
+  it('takes one page from each equal stratum, so sorted datasets stay balanced', () => {
+    // 10 pages, 2 wanted → strata [0,5) and [5,10)
+    expect(sampleOffsets(1000, 200, 100, () => 0)).toEqual([0, 500])
+    expect(sampleOffsets(1000, 200, 100, () => 0.99)).toEqual([400, 900])
+    // A dataset sorted into two halves gets exactly half its pages from each
+    const offsets = sampleOffsets(1_600_000, 5000, 100)
+    expect(offsets.filter((o) => o < 800_000)).toHaveLength(25)
   })
 })

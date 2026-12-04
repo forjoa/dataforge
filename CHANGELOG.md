@@ -13,6 +13,7 @@ Versioning follows [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH
 
 ### Fixed
 - Sentiment140 refused to run ("too large to load"): the exercise schema dropped the `sampleRows` field, so the 5,000-row sample was never used
+- Samples are now stratified (one random page from each slice of the dataset): Sentiment140 is sorted by label, so random pages gave skewed 62/38 samples instead of ~50/50
 
 ## [0.2.0] — 2026-12-04
 
