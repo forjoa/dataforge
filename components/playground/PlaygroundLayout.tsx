@@ -22,7 +22,8 @@ interface PlaygroundLayoutProps {
  */
 export function PlaygroundLayout({ exercise }: PlaygroundLayoutProps) {
   const defaultLanguage = exercise.languages[0]
-  const { code, language, setCode, setLanguage, resetCode } = useEditor(
+  const { code, language, setCode, setLanguage, resetCode, hasSavedCode } = useEditor(
+    exercise.id,
     exercise.starterCode,
     defaultLanguage,
   )
@@ -103,6 +104,7 @@ export function PlaygroundLayout({ exercise }: PlaygroundLayoutProps) {
             onReset={resetCode}
             onRun={language === 'python' ? () => runner.run(code) : undefined}
             isRunning={isRunning}
+            hasSavedCode={hasSavedCode}
           />
         </div>
         <OutputPanel state={runner.state} onStop={runner.stop} onClear={runner.clear} />

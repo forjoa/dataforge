@@ -62,3 +62,21 @@ test('shows tracebacks from the user code only', async ({ page }) => {
   await expect(alert).toContainText('line 2')
   await expect(alert).not.toContainText('pandas/core')
 })
+
+test('keeps edited code across reloads until Reset', async ({ page }) => {
+  await mockHuggingFace(page)
+  await page.goto('/exercises/titanic-survival-analysis')
+  await setCode(page, 'print("kept")')
+  await expect(page.getByText('Saved locally')).toBeVisible()
+  await page.reload()
+  await page.locator('.monaco-editor').first().waitFor()
+  await expect(page.locator('.monaco-editor .view-lines')).toContainText('print("kept")')
+
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Reset code to starter code' }).click()
+  await expect(page.locator('.monaco-editor .view-lines')).toContainText('import pandas as pd')
+  await expect(page.getByText('Saved locally')).toBeHidden()
+  await page.reload()
+  await page.locator('.monaco-editor').first().waitFor()
+  await expect(page.locator('.monaco-editor .view-lines')).toContainText('import pandas as pd')
+})

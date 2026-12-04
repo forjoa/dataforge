@@ -9,6 +9,12 @@ Versioning follows [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH
 
 ---
 
+## [0.3.0] — 2026-12-04
+
+### Added
+- Your code is saved in this browser as you type (localStorage, per exercise and language): a refresh or a closed tab no longer loses work. A "Saved locally" marker shows when edits are kept
+- Reset asks before discarding saved code, and resetting to the starter code forgets the saved copy
+
 ## [0.2.1] — 2026-12-04
 
 ### Fixed

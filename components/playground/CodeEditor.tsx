@@ -39,6 +39,8 @@ interface CodeEditorProps {
   onRun?: () => void
   /** Disables Run while a previous run is still loading or executing */
   isRunning?: boolean
+  /** Shows that edits are kept in this browser, and makes Reset ask before discarding them */
+  hasSavedCode?: boolean
 }
 
 /**
@@ -54,7 +56,14 @@ export function CodeEditor({
   onReset,
   onRun,
   isRunning = false,
+  hasSavedCode = false,
 }: CodeEditorProps) {
+  function handleReset() {
+    // Edits are saved, so Reset is the only way to lose them: confirm first
+    if (hasSavedCode && !window.confirm('Discard your code and restore the starter code?')) return
+    onReset()
+  }
+
   function handleRun() {
     if (onRun) {
       if (!isRunning) onRun()
@@ -101,8 +110,17 @@ export function CodeEditor({
 
         {/* Actions */}
         <div className="flex items-center gap-2">
+          {hasSavedCode && (
+            <span
+              className="text-xs tracking-ui uppercase"
+              style={{ color: 'var(--muted)' }}
+              title="Your code is saved in this browser"
+            >
+              Saved locally
+            </span>
+          )}
           <button
-            onClick={onReset}
+            onClick={handleReset}
             className="px-3 py-1 text-xs tracking-ui uppercase border transition-colors hover:bg-foreground hover:text-background"
             style={{
               borderRadius: 'var(--radius)',
