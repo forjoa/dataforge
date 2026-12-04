@@ -66,3 +66,58 @@ export function saveCode(
     return false
   }
 }
+
+// ─── Passed tasks ─────────────────────────────────────────────────────────────
+
+export const PROGRESS_STORAGE_KEY = 'dataforge/progress/v1'
+
+const ProgressSchema = z.record(
+  z.string(),
+  z.object({ passed: z.array(z.string()), total: z.number().int().nonnegative() }),
+)
+
+/** Per exercise: the task ids ever passed in this browser, and how many tasks it has */
+export type ExerciseProgress = z.infer<typeof ProgressSchema>
+
+/**
+ * Parse stored progress; anything malformed reads as no progress.
+ * @param raw - The stored JSON string, or null
+ * @returns Progress by exercise id
+ */
+export function parseProgress(raw: string | null): ExerciseProgress {
+  if (!raw) return {}
+  try {
+    const parsed = ProgressSchema.safeParse(JSON.parse(raw))
+    return parsed.success ? parsed.data : {}
+  } catch {
+    return {}
+  }
+}
+
+/**
+ * Add newly passed tasks to an exercise's progress. Tasks stay passed once passed: later
+ * experiments that break an answer do not take progress away.
+ * @param exerciseId - Exercise id
+ * @param passedIds - Task ids that passed in this run
+ * @param total - Tasks with checks in the exercise
+ * @param storage - Defaults to localStorage
+ * @returns The updated progress, or null when nothing changed or storage failed
+ */
+export function recordPassedTasks(
+  exerciseId: string,
+  passedIds: string[],
+  total: number,
+  storage: Pick<Storage, 'getItem' | 'setItem'> = localStorage,
+): ExerciseProgress | null {
+  try {
+    const progress = parseProgress(storage.getItem(PROGRESS_STORAGE_KEY))
+    const before = new Set(progress[exerciseId]?.passed ?? [])
+    const after = new Set([...before, ...passedIds])
+    if (after.size === before.size && progress[exerciseId]?.total === total) return null
+    progress[exerciseId] = { passed: [...after].sort(), total }
+    storage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress))
+    return progress
+  } catch {
+    return null
+  }
+}

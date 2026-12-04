@@ -9,6 +9,11 @@ Versioning follows [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH
 
 ---
 
+## [0.5.0] — 2026-12-04
+
+### Added
+- Progress on the exercise list: each card shows how many tasks you have passed ("2/5", or "✓ Done"), kept in this browser. A task stays passed once passed, so experimenting afterwards never takes progress away; other open tabs update too
+
 ## [0.4.0] — 2026-12-04
 
 ### Added

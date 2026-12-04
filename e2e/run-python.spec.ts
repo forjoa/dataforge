@@ -99,4 +99,8 @@ test('grades each task after a run', async ({ page }) => {
   await expect(page.getByText('Average age of survivors: got 28, expected about 28.34')).toBeVisible()
   await expect(page.getByText('Define `fare_analysis` to check this task')).toBeVisible()
   await expect(page.getByText('✓ Pass')).toHaveCount(2)
+
+  // The exercise list remembers the progress
+  await page.goto('/exercises')
+  await expect(page.getByLabel('2 of 5 tasks passed')).toBeVisible()
 })

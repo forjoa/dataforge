@@ -5,13 +5,17 @@ import { DATASET_SOURCE_LABELS } from '@/lib/constants'
 
 interface ExerciseCardProps {
   exercise: ExerciseSummary
+  /** Tasks passed in this browser, if the learner has started the exercise */
+  progress?: { passed: string[]; total: number }
 }
 
 /**
  * Card for a single exercise in the exercise list.
  * Displays title, description, difficulty, languages, dataset source, and top tags.
  */
-export function ExerciseCard({ exercise }: ExerciseCardProps) {
+export function ExerciseCard({ exercise, progress }: ExerciseCardProps) {
+  const done = progress !== undefined && progress.total > 0 && progress.passed.length >= progress.total
+
   return (
     <Link
       href={`/exercises/${exercise.slug}`}
@@ -52,6 +56,21 @@ export function ExerciseCard({ exercise }: ExerciseCardProps) {
         {exercise.tags.slice(0, 3).map((tag) => (
           <TagBadge key={tag} tag={tag} />
         ))}
+
+        {progress && progress.passed.length > 0 && (
+          <span
+            className="ml-auto px-1.5 py-0.5 text-xs tracking-ui uppercase border"
+            style={{
+              borderRadius: 'var(--radius)',
+              borderColor: 'var(--border-strong)',
+              backgroundColor: done ? 'var(--foreground)' : 'transparent',
+              color: done ? 'var(--background)' : 'var(--foreground)',
+            }}
+            aria-label={`${progress.passed.length} of ${progress.total} tasks passed`}
+          >
+            {done ? '✓ Done' : `${progress.passed.length}/${progress.total}`}
+          </span>
+        )}
       </div>
     </Link>
   )

@@ -1,12 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Exercise } from '@/lib/types'
 import { ExerciseStatement } from './ExerciseStatement'
 import { CodeEditor } from './CodeEditor'
 import { VerificationPanel } from './VerificationPanel'
 import { OutputPanel } from './OutputPanel'
 import { usePythonRunner } from '@/hooks/usePythonRunner'
+import { notifyProgressChanged } from '@/hooks/useExerciseProgress'
+import { recordPassedTasks } from '@/lib/progress'
 import { DatasetCard } from '@/components/dataset/DatasetCard'
 import { useEditor } from '@/hooks/useEditor'
 import { DifficultyBadge, TagBadge } from '@/components/exercise/ExerciseBadge'
@@ -30,6 +32,14 @@ export function PlaygroundLayout({ exercise }: PlaygroundLayoutProps) {
 
   const runner = usePythonRunner(exercise.dataset, exercise.tests)
   const isRunning = runner.state.status === 'loading' || runner.state.status === 'running'
+
+  // Remember passed tasks so the exercise list can show progress
+  const checks = runner.state.checks
+  useEffect(() => {
+    if (!checks) return
+    const passed = checks.filter((c) => c.status === 'pass').map((c) => c.id)
+    if (recordPassedTasks(exercise.id, passed, checks.length)) notifyProgressChanged()
+  }, [checks, exercise.id])
 
   // Track which left panel tab is active: statement or dataset
   const [leftTab, setLeftTab] = useState<'statement' | 'dataset'>('statement')

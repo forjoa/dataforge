@@ -46,3 +46,23 @@ describe('saved code', () => {
     expect(saveCode('titanic', { python: 'x' }, starter, full)).toBe(false)
   })
 })
+
+describe('passed tasks', () => {
+  it('accumulates passes and never takes them away', async () => {
+    const { recordPassedTasks, parseProgress, PROGRESS_STORAGE_KEY } = await import('./progress')
+    const storage = memoryStorage()
+    recordPassedTasks('titanic', ['task-1'], 5, storage)
+    recordPassedTasks('titanic', ['task-3', 'task-1'], 5, storage)
+    expect(recordPassedTasks('titanic', [], 5, storage)).toBeNull()
+    expect(parseProgress(storage.getItem(PROGRESS_STORAGE_KEY))).toEqual({
+      titanic: { passed: ['task-1', 'task-3'], total: 5 },
+    })
+  })
+
+  it('treats malformed progress as none', async () => {
+    const { parseProgress } = await import('./progress')
+    expect(parseProgress('{"titanic": {"passed": 3}}')).toEqual({})
+    expect(parseProgress('nope')).toEqual({})
+    expect(parseProgress(null)).toEqual({})
+  })
+})
