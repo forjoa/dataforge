@@ -9,6 +9,8 @@ import energyTs from '../data/exercises/energy-time-series-resampling.json'
 import wineQuality from '../data/exercises/wine-quality-groupby.json'
 import penguins from '../data/exercises/penguins-missing-data.json'
 import tips from '../data/exercises/restaurant-tips-pivot.json'
+import cars from '../data/exercises/cars-cleaning-mpg.json'
+import telcoChurn from '../data/exercises/telco-churn-segments.json'
 
 // Zod schema for runtime validation of exercise JSON
 const DatasetMetaSchema = z.object({
@@ -90,6 +92,8 @@ const EXERCISE_MAP: Record<string, unknown> = {
   'wine-quality-groupby': wineQuality,
   'penguins-missing-data': penguins,
   'restaurant-tips-pivot': tips,
+  'cars-cleaning-mpg': cars,
+  'telco-churn-segments': telcoChurn,
 }
 
 /**

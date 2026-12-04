@@ -1,0 +1,83 @@
+{
+  "id": "cars-cleaning-mpg",
+  "title": "Cars: Cleaning a Messy Numeric Column",
+  "slug": "cars-cleaning-mpg",
+  "description": "Fix a numeric column stored as text, fill its gaps sensibly, decode category codes and follow fuel economy through the 1970s oil crises.",
+  "difficulty": "intermediate",
+  "tags": [
+    "pandas",
+    "data-cleaning",
+    "imputation",
+    "groupby"
+  ],
+  "languages": [
+    "python",
+    "sql"
+  ],
+  "dataset": {
+    "id": "auto-mpg",
+    "name": "Auto MPG",
+    "source": "huggingface",
+    "sourceId": "scikit-learn/auto-mpg",
+    "description": "398 car models from 1970 to 1982: fuel economy (miles per gallon), cylinders, displacement, horsepower, weight, acceleration, model year and origin (UCI Machine Learning Repository).",
+    "rows": 398,
+    "columns": 9,
+    "size": "14 KB",
+    "tags": [
+      "tabular",
+      "regression",
+      "cleaning"
+    ],
+    "license": "CC BY 4.0 (UCI)",
+    "url": "https://huggingface.co/datasets/scikit-learn/auto-mpg"
+  },
+  "statement": "## Cars: Cleaning a Messy Numeric Column\n\nReal datasets rarely arrive clean. In this classic table of 1970s and early-1980s cars, `horsepower` looks numeric but is stored as **text**, because a few unknown values were written as `'?'`. Try `df['horsepower'].mean()` before you start: it fails.\n\n### Tasks\n\n1. **Fix the type**: Convert `horsepower` to numbers so that `'?'` becomes a missing value (`NaN`). How many values are missing (`missing_hp`)?\n\n2. **Fill the gaps sensibly**: Replace each missing horsepower with the **median horsepower of cars with the same number of cylinders**, then compute the mean horsepower (`mean_hp`). Why is this better than the overall median?\n\n3. **Decode categories**: `origin` is a code: 1 = USA, 2 = Europe, 3 = Japan. Replace the codes with those names and compute the mean `mpg` per origin (`mpg_by_origin`).\n\n4. **A decade of change**: Compute the mean `mpg` per `model year` (`mpg_by_year`) and how many miles per gallon the average car gained from 1970 to 1982 (`mpg_gain`). What happened around 1980?\n\n5. **What drives fuel economy?**: Compute the correlation between `weight` and `mpg` (`corr_weight_mpg`) and find the name of the most fuel-efficient car (`best_car`).\n",
+  "starterCode": {
+    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df` (398 rows)\n# Columns: mpg, cylinders, displacement, horsepower (text!), weight, acceleration,\n#          model year, origin (1 = USA, 2 = Europe, 3 = Japan), car name\n\n# Task 1: Convert horsepower to numbers ('?' becomes NaN)\n# df['horsepower'] = ...\n# missing_hp = ...\n\n# Task 2: Fill each gap with the median horsepower of cars with the same cylinders\n# df['horsepower'] = df['horsepower'].fillna(...)\n# mean_hp = ...\n\n# Task 3: Name the origins, then mean mpg per origin\n# df['origin'] = df['origin'].map(...)\n# mpg_by_origin = ...\n\n# Task 4: Mean mpg per model year, and the gain from 70 to 82\n# mpg_by_year = ...\n# mpg_gain = ...\n\n# Task 5: Weight vs mpg correlation, and the most fuel-efficient car\n# corr_weight_mpg = ...\n# best_car = ...\n",
+    "sql": "-- The dataset is the table `df` (SQLite)\n-- Columns: mpg, cylinders, displacement, horsepower (text, '?' = unknown), weight,\n--          acceleration, \"model year\" (quote it: it has a space), origin, \"car name\"\n\n-- Task 1: How many horsepower values are unknown?\nSELECT COUNT(*) AS missing_hp FROM df WHERE horsepower = '?';\n\n-- Task 3: Mean mpg per origin, with names instead of codes\n-- CASE origin WHEN 1 THEN 'USA' WHEN 2 THEN 'Europe' ELSE 'Japan' END\n\n-- Task 4: Mean mpg per model year\n"
+  },
+  "hints": [
+    "For task 1, `pd.to_numeric(df['horsepower'], errors='coerce')` turns anything that is not a number into NaN.",
+    "For task 2, `df.groupby('cylinders')['horsepower'].transform('median')` returns a Series aligned with `df` that you can pass to `fillna`.",
+    "For task 5, `df['mpg'].idxmax()` gives the row label of the best car; use it with `df.loc[..., 'car name']`."
+  ],
+  "tests": [
+    {
+      "id": "task-1",
+      "task": "Task 1",
+      "description": "horsepower converted to numbers; missing values counted.",
+      "expectedOutput": "missing_hp = 6\n\nThe only non-numeric value was '?'.",
+      "check": "near(missing_hp, 6, 0, 'Missing horsepower values')"
+    },
+    {
+      "id": "task-2",
+      "task": "Task 2",
+      "description": "Gaps filled with the median horsepower per cylinder count.",
+      "expectedOutput": "mean_hp ≈ 104.13\n\nFive of the six gaps are 4-cylinder cars (filled with 78), one is a 6-cylinder Ford Maverick (100). The overall median (93.5) would give these small cars far too much power.",
+      "check": "assert pd.api.types.is_numeric_dtype(df['horsepower']), '`horsepower` in df should be numeric'\nassert df['horsepower'].isna().sum() == 0, 'Fill every missing horsepower value in df'\nnear(df.loc[126, 'horsepower'], 100, 0, 'Filled horsepower of the 6-cylinder Ford Maverick (row 126)')\nnear(mean_hp, 104.1256, 0.01, 'Mean horsepower after filling per cylinder count')"
+    },
+    {
+      "id": "task-3",
+      "task": "Task 3",
+      "description": "Mean mpg per named origin.",
+      "expectedOutput": "origin\nEurope    27.89\nJapan     30.45\nUSA       20.08\n\nJapanese cars of the era averaged 50% more miles per gallon than American ones.",
+      "check": "s = series(mpg_by_origin, 'mpg_by_origin')\nnear(at(s, 'Japan', 'mpg_by_origin'), 30.4506, 0.01, 'Mean mpg of Japanese cars')\nnear(at(s, 'USA', 'mpg_by_origin'), 20.0835, 0.01, 'Mean mpg of American cars')\nnear(at(s, 'Europe', 'mpg_by_origin'), 27.8914, 0.01, 'Mean mpg of European cars')"
+    },
+    {
+      "id": "task-4",
+      "task": "Task 4",
+      "description": "Mean mpg per model year; gain from 1970 to 1982.",
+      "expectedOutput": "model year\n70    17.69\n71    21.25\n...\n79    25.09\n80    33.70\n81    30.33\n82    31.71\n\nmpg_gain ≈ 14.02\n\nThe jump in 1980 follows the 1979 oil crisis and the US fuel-economy standards.",
+      "check": "s = series(mpg_by_year, 'mpg_by_year')\nnear(at(s, 80, 'mpg_by_year'), 33.6966, 0.01, 'Mean mpg in 1980')\nnear(at(s, 70, 'mpg_by_year'), 17.6897, 0.01, 'Mean mpg in 1970')\nnear(mpg_gain, 14.02, 0.01, 'Gain in mean mpg from 1970 to 1982')"
+    },
+    {
+      "id": "task-5",
+      "task": "Task 5",
+      "description": "Weight vs mpg correlation; the most fuel-efficient car.",
+      "expectedOutput": "corr_weight_mpg ≈ -0.83\nbest_car = 'mazda glc' (46.6 mpg, 1980)\n\nHeavier cars burn more fuel: weight alone explains about 69% of the variation in mpg (r² ≈ 0.69).",
+      "check": "near(corr_weight_mpg, -0.8317, 0.001, 'Correlation between weight and mpg')\nassert str(best_car).strip().lower() == 'mazda glc', f'`best_car` should be the name of the car with the highest mpg, got {best_car!r}'"
+    }
+  ],
+  "createdAt": "2026-12-04T00:00:00.000Z",
+  "updatedAt": "2026-12-04T00:00:00.000Z"
+}

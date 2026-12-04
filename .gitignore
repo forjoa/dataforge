@@ -42,3 +42,6 @@ next-env.d.ts
 test-results/
 playwright-report/
 .cache/
+
+# Python bytecode (verify-checks imports check_helpers from public/workers)
+__pycache__/

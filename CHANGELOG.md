@@ -9,6 +9,14 @@ Versioning follows [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH
 
 ---
 
+## [0.9.0] — 2026-12-04
+
+### Added
+- Exercise **Cars: Cleaning a Messy Numeric Column** (Auto MPG, intermediate): a numeric column stored as text with `'?'` for unknowns, group-wise median imputation, decoding category codes, and the jump in fuel economy after the 1979 oil crisis
+- Exercise **Telco Churn: Fixing Types and Segmenting Customers** (IBM Telco churn, intermediate): blank values hidden in a text column, churn rates by contract and by tenure band with `pd.cut`, and the monthly revenue lost
+- Both have Python and SQL starters, progressive hints, and automatic checks verified against the real data with reference solutions (`scripts/solutions/`); the imputation check tells per-group filling apart from the overall median or dropping rows
+- The link-preview card now says 10 exercises
+
 ## [0.8.2] — 2026-12-04
 
 ### Added

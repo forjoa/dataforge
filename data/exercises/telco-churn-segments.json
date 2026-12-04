@@ -1,0 +1,83 @@
+{
+  "id": "telco-churn-segments",
+  "title": "Telco Churn: Fixing Types and Segmenting Customers",
+  "slug": "telco-churn-segments",
+  "description": "Repair a numeric column hidden as text, then find which contracts and customer ages lose the most subscribers and how much revenue walks out the door.",
+  "difficulty": "intermediate",
+  "tags": [
+    "pandas",
+    "data-cleaning",
+    "binning",
+    "business-analysis"
+  ],
+  "languages": [
+    "python",
+    "sql"
+  ],
+  "dataset": {
+    "id": "telco-churn",
+    "name": "Telco Customer Churn",
+    "source": "huggingface",
+    "sourceId": "scikit-learn/churn-prediction",
+    "description": "7,043 customers of a fictional telecom company (IBM sample data): demographics, services, contract, billing and whether they left in the last month (Churn).",
+    "rows": 7043,
+    "columns": 21,
+    "size": "253 KB",
+    "tags": [
+      "tabular",
+      "classification",
+      "business"
+    ],
+    "license": "IBM sample data",
+    "url": "https://huggingface.co/datasets/scikit-learn/churn-prediction"
+  },
+  "statement": "## Telco Churn: Fixing Types and Segmenting Customers\n\nA telecom company wants to know who leaves (**churns**) and what it costs. Each row is a customer; `Churn` says whether they left last month. Before any analysis there is a trap: `TotalCharges` is stored as **text**, and a few values are blank.\n\n### Tasks\n\n1. **Fix the type**: Convert `TotalCharges` to numbers. How many values are blank (`blank_total`)? Look at the `tenure` of those customers: what should their total charges be? Fill them accordingly.\n\n2. **Overall churn**: What percentage of customers churned (`churn_rate`)?\n\n3. **Contracts**: Compute the churn rate per `Contract` type (`churn_by_contract`). How much riskier is month-to-month?\n\n4. **Tenure bands**: Group customers by `tenure` (months) into the bands 0–12, 13–24, 25–48 and 49–72 and compute the churn rate per band (`churn_by_tenure`). When are customers most likely to leave?\n\n5. **What it costs**: How much monthly revenue (`MonthlyCharges`) left with the churned customers (`revenue_lost`)?\n",
+  "starterCode": {
+    "python": "import pandas as pd\n\n# Dataset pre-loaded as `df` (7,043 rows)\n# Columns: customerID, gender, SeniorCitizen, Partner, Dependents, tenure (months),\n#          PhoneService, MultipleLines, InternetService, OnlineSecurity, OnlineBackup,\n#          DeviceProtection, TechSupport, StreamingTV, StreamingMovies, Contract,\n#          PaperlessBilling, PaymentMethod, MonthlyCharges, TotalCharges (text!), Churn (Yes/No)\n\n# Task 1: Convert TotalCharges to numbers, count the blanks, then fill them\n# df['TotalCharges'] = ...\n# blank_total = ...\n\n# Task 2: Overall churn rate (%)\n# churn_rate = ...\n\n# Task 3: Churn rate per contract type\n# churn_by_contract = ...\n\n# Task 4: Churn rate per tenure band (0-12, 13-24, 25-48, 49-72 months)\n# df['tenure_band'] = pd.cut(...)\n# churn_by_tenure = ...\n\n# Task 5: Monthly revenue lost with churned customers\n# revenue_lost = ...\n",
+    "sql": "-- The dataset is the table `df` (SQLite)\n-- TotalCharges is text: blank values are a single space\n\n-- Task 1: Which customers have a blank TotalCharges, and what is their tenure?\nSELECT customerID, tenure, MonthlyCharges FROM df WHERE TRIM(TotalCharges) = '';\n\n-- Task 3: Churn rate per contract\n-- AVG(Churn = 'Yes') is the fraction of customers who left\n\n-- Task 4: Tenure bands with CASE WHEN tenure <= 12 THEN '0-12' ... END\n"
+  },
+  "hints": [
+    "For task 1, `pd.to_numeric(..., errors='coerce')` turns the blanks into NaN. All of those customers have `tenure` 0: they have not been billed yet.",
+    "A churn rate is the mean of a boolean: `(df['Churn'] == 'Yes').mean() * 100`.",
+    "For task 4, `pd.cut(df['tenure'], bins=[-1, 12, 24, 48, 72], labels=['0-12', '13-24', '25-48', '49-72'])`: the first edge is -1 so that tenure 0 falls in the first band."
+  ],
+  "tests": [
+    {
+      "id": "task-1",
+      "task": "Task 1",
+      "description": "TotalCharges converted to numbers; blanks counted and filled.",
+      "expectedOutput": "blank_total = 11\n\nAll 11 have tenure 0 (new customers, not billed yet), so their TotalCharges is 0.",
+      "check": "near(blank_total, 11, 0, 'Blank TotalCharges values')\nassert pd.api.types.is_numeric_dtype(df['TotalCharges']), '`TotalCharges` in df should be numeric'\nassert df['TotalCharges'].isna().sum() == 0, 'Fill the blank TotalCharges values in df (what has a customer with tenure 0 paid so far?)'\nnear(df.loc[df['tenure'] == 0, 'TotalCharges'].sum(), 0, 0, 'TotalCharges of customers with tenure 0')"
+    },
+    {
+      "id": "task-2",
+      "task": "Task 2",
+      "description": "Share of customers who churned.",
+      "expectedOutput": "churn_rate ≈ 26.54%\n\n1,869 of 7,043 customers left.",
+      "check": "rate(churn_rate, 0.26537, 'Overall churn rate')"
+    },
+    {
+      "id": "task-3",
+      "task": "Task 3",
+      "description": "Churn rate per contract type.",
+      "expectedOutput": "Contract\nMonth-to-month    42.71\nOne year          11.27\nTwo year           2.83\n\nMonth-to-month customers churn 15 times as often as two-year customers.",
+      "check": "s = series(churn_by_contract, 'churn_by_contract')\nrate(at(s, 'Month-to-month', 'churn_by_contract'), 0.427097, 'Churn rate of month-to-month contracts')\nrate(at(s, 'Two year', 'churn_by_contract'), 0.028319, 'Churn rate of two-year contracts')"
+    },
+    {
+      "id": "task-4",
+      "task": "Task 4",
+      "description": "Churn rate per tenure band.",
+      "expectedOutput": "tenure_band\n0-12     47.44\n13-24    28.71\n25-48    20.39\n49-72     9.51\n\nNearly half of first-year customers leave; the risk falls steadily with tenure.",
+      "check": "s = series(churn_by_tenure, 'churn_by_tenure')\nrate(at(s, '0-12', 'churn_by_tenure'), 0.474382, 'Churn rate in the first 12 months')\nrate(at(s, '49-72', 'churn_by_tenure'), 0.095132, 'Churn rate after 4 years')"
+    },
+    {
+      "id": "task-5",
+      "task": "Task 5",
+      "description": "Monthly revenue of the churned customers.",
+      "expectedOutput": "revenue_lost ≈ 139,130.85 per month\n\nAbout 30.5% of all monthly revenue (456,116.60) left with 26.5% of the customers: churners paid more than average.",
+      "check": "near(revenue_lost, 139130.85, 0.5, 'Monthly revenue of churned customers')"
+    }
+  ],
+  "createdAt": "2026-12-04T00:00:00.000Z",
+  "updatedAt": "2026-12-04T00:00:00.000Z"
+}

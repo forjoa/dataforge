@@ -169,5 +169,49 @@
     "datasetSource": "huggingface",
     "createdAt": "2026-12-04T00:00:00.000Z",
     "updatedAt": "2026-12-04T00:00:00.000Z"
+  },
+  {
+    "id": "cars-cleaning-mpg",
+    "title": "Cars: Cleaning a Messy Numeric Column",
+    "slug": "cars-cleaning-mpg",
+    "description": "Fix a numeric column stored as text, fill its gaps sensibly, decode category codes and follow fuel economy through the 1970s oil crises.",
+    "difficulty": "intermediate",
+    "tags": [
+      "pandas",
+      "data-cleaning",
+      "imputation",
+      "groupby"
+    ],
+    "languages": [
+      "python",
+      "sql"
+    ],
+    "datasetId": "auto-mpg",
+    "datasetName": "Auto MPG",
+    "datasetSource": "huggingface",
+    "createdAt": "2026-12-04T00:00:00.000Z",
+    "updatedAt": "2026-12-04T00:00:00.000Z"
+  },
+  {
+    "id": "telco-churn-segments",
+    "title": "Telco Churn: Fixing Types and Segmenting Customers",
+    "slug": "telco-churn-segments",
+    "description": "Repair a numeric column hidden as text, then find which contracts and customer ages lose the most subscribers and how much revenue walks out the door.",
+    "difficulty": "intermediate",
+    "tags": [
+      "pandas",
+      "data-cleaning",
+      "binning",
+      "business-analysis"
+    ],
+    "languages": [
+      "python",
+      "sql"
+    ],
+    "datasetId": "telco-churn",
+    "datasetName": "Telco Customer Churn",
+    "datasetSource": "huggingface",
+    "createdAt": "2026-12-04T00:00:00.000Z",
+    "updatedAt": "2026-12-04T00:00:00.000Z"
   }
 ]
