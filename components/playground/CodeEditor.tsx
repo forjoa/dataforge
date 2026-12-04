@@ -169,8 +169,8 @@ export function CodeEditor({
             cursorBlinking: 'smooth',
             tabSize: 4,
             wordWrap: 'off',
-            theme: 'dataforge-light',
           }}
+          theme="dataforge-light"
           onMount={(editor, monaco) => {
             editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runRef.current())
           }}
@@ -192,7 +192,9 @@ export function CodeEditor({
                 'editor.foreground': '#0a0a0a',
                 'editor.lineHighlightBackground': '#f0f0f0',
                 'editor.selectionBackground': '#d4d4d4',
-                'editorLineNumber.foreground': '#c0c0c0',
+                // #737373 on #fafafa is 4.6:1, enough for WCAG AA
+                'editorLineNumber.foreground': '#737373',
+                'editorLineNumber.dimmedForeground': '#737373',
                 'editorLineNumber.activeForeground': '#0a0a0a',
                 'editorCursor.foreground': '#0a0a0a',
                 'editor.inactiveSelectionBackground': '#e8e8e8',

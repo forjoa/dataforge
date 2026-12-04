@@ -9,6 +9,11 @@ Versioning follows [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH
 
 ---
 
+## [0.5.1] — 2026-12-04
+
+### Fixed
+- The editor's black-and-white theme was never applied (it was passed inside `options` instead of as the `theme` prop), and its line numbers failed WCAG contrast; both fixed
+
 ## [0.5.0] — 2026-12-04
 
 ### Added
