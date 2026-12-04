@@ -2,14 +2,21 @@
 
 import type { ExerciseFilters, Difficulty, Language } from '@/lib/types'
 import { DIFFICULTY_LABELS, LANGUAGE_LABELS } from '@/lib/constants'
+import { getExerciseSummaries } from '@/lib/exercises'
 
 interface ExerciseFiltersProps {
   filters: ExerciseFilters
   onChange: (filters: ExerciseFilters) => void
 }
 
-const DIFFICULTIES: Difficulty[] = ['beginner', 'intermediate', 'advanced', 'expert']
-const LANGUAGES: Language[] = ['python', 'sql', 'r', 'javascript']
+const ALL_DIFFICULTIES: Difficulty[] = ['beginner', 'intermediate', 'advanced', 'expert']
+const ALL_LANGUAGES: Language[] = ['python', 'sql', 'r', 'javascript']
+
+// Only offer options that match at least one exercise: an empty result teaches nothing
+const SUMMARIES = getExerciseSummaries()
+const DIFFICULTIES = ALL_DIFFICULTIES.filter((d) => SUMMARIES.some((e) => e.difficulty === d))
+const LANGUAGES = ALL_LANGUAGES.filter((l) => SUMMARIES.some((e) => e.languages.includes(l)))
+const countFor = (language: Language) => SUMMARIES.filter((e) => e.languages.includes(language)).length
 
 /**
  * Filter bar for the exercise list.
@@ -95,7 +102,7 @@ export function ExerciseFiltersBar({ filters, onChange }: ExerciseFiltersProps) 
                 borderColor: active ? 'var(--foreground)' : 'var(--border)',
               }}
             >
-              {LANGUAGE_LABELS[lang]}
+              {LANGUAGE_LABELS[lang]} · {countFor(lang)}
             </button>
           )
         })}

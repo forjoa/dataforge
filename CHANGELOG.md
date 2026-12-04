@@ -12,6 +12,7 @@ Versioning follows [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH
 ## [0.8.1] — 2026-12-04
 
 ### Fixed
+- The filters offered R, JavaScript and Expert, which match no exercise (clicking them showed an empty list); only options with exercises are shown, languages with their count
 - Phones: the playground stacks the statement above the editor instead of squeezing a 40/60 split into 400 px, the output panel is shorter, and tags hide to save space
 - Phones: the exercise filters wrap instead of making the whole page scroll sideways (which also cut off the navigation)
 
