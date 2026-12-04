@@ -4,7 +4,7 @@
 
 An open source platform for exploring real datasets and solving data challenges in an integrated code playground — directly in the browser. No setup, no backend, no account required.
 
-Pick an exercise, read the dataset, write your code.
+Pick an exercise, read the dataset, write your code. **Try it: [dataforge-beta.vercel.app](https://dataforge-beta.vercel.app)**
 
 ---
 
@@ -24,7 +24,24 @@ Every run also **grades each task**: a check per task looks at the variables you
 
 Everything runs client-side. There is no backend, no database, and no authentication in the current version. Exercises are static JSON files — which means anyone can contribute one via pull request.
 
-**Current phase:** MVP v0.1 — exercise list, filters, and playground with dataset preview.
+It also works on phones (the playground stacks vertically), and your progress per exercise is kept in the browser.
+
+## Exercises
+
+| Exercise | Level | Dataset | Languages | Skills |
+|---|---|---|---|---|
+| [Titanic Survival Analysis](https://dataforge-beta.vercel.app/exercises/titanic-survival-analysis) | beginner | Titanic | Python + SQL | eda, filtering, groupby |
+| [Iris Species Classification](https://dataforge-beta.vercel.app/exercises/iris-species-classification) | beginner | Iris | Python | statistics, eda |
+| [Restaurant Tips: Percentages and Pivot Tables](https://dataforge-beta.vercel.app/exercises/restaurant-tips-pivot) | beginner | Restaurant Tips | Python + SQL | groupby, pivot-table, derived-columns |
+| [Sentiment Distribution Analysis](https://dataforge-beta.vercel.app/exercises/sentiment-distribution) | intermediate | Sentiment140 | Python | nlp, distribution, value-counts |
+| [Energy Consumption Time Series Resampling](https://dataforge-beta.vercel.app/exercises/energy-time-series-resampling) | intermediate | Hourly Electricity Demand (Brazil) | Python | time-series, resampling, aggregation |
+| [Wine Quality GroupBy Analysis](https://dataforge-beta.vercel.app/exercises/wine-quality-groupby) | intermediate | Wine Quality | Python + SQL | groupby, aggregation, eda |
+| [Penguins: Missing Data and Simpson's Paradox](https://dataforge-beta.vercel.app/exercises/penguins-missing-data) | intermediate | Palmer Penguins | Python + SQL | missing-data, groupby, correlation |
+| [Cars: Cleaning a Messy Numeric Column](https://dataforge-beta.vercel.app/exercises/cars-cleaning-mpg) | intermediate | Auto MPG | Python + SQL | data-cleaning, imputation, groupby |
+| [Telco Churn: Fixing Types and Segmenting Customers](https://dataforge-beta.vercel.app/exercises/telco-churn-segments) | intermediate | Telco Customer Churn | Python + SQL | data-cleaning, binning, business-analysis |
+| [House Price Outlier Detection](https://dataforge-beta.vercel.app/exercises/house-price-outliers) | advanced | House Prices (Ames, Kaggle split) | Python | outliers, statistics, cleaning |
+
+Every exercise has hints and per-task checks; the reference solutions live in [`scripts/solutions/`](./scripts/solutions) (try first!).
 
 ---
 
@@ -34,8 +51,10 @@ Everything runs client-side. There is no backend, no database, and no authentica
 - **shadcn/ui** with a custom black-and-white theme
 - **Tailwind CSS v4**
 - **Monaco Editor** for code editing
+- **Pyodide** (Python + pandas compiled to WebAssembly) in a Web Worker; SQL runs on SQLite inside the same worker
 - **Zod** for runtime validation of all external data
-- **HuggingFace Datasets API** for dataset preview rows
+- **HuggingFace Datasets API** for dataset preview rows and the Parquet files the code runs on
+- **Vitest** (unit) and **Playwright** (end-to-end) in CI, plus `scripts/verify-checks.py` against the real data
 
 ---
 
@@ -113,7 +132,7 @@ See [ROADMAP.md](./ROADMAP.md) for the full plan. Short version:
 |---------|-------|
 | v0.1 | Exercise list + playground + dataset preview |
 | v0.2 | In-browser execution — Python via Pyodide ✅, SQL via SQLite in Pyodide ✅ |
-| v0.3 | Dataset inspector, hints, export |
+| v0.3 | Dataset inspector, hints ✅, automatic grading ✅, saved code and progress ✅, export |
 | v0.4 | Community contributions, i18n, AI feedback |
 | v1.0 | Optional backend, self-hosted, multi-tenant |
 

@@ -9,6 +9,11 @@ Versioning follows [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH
 
 ---
 
+## [0.9.1] — 2026-12-04
+
+### Changed
+- README: live demo link, a table of all 10 exercises (level, dataset, languages, skills), the in-browser Python/SQL runtime and the test setup in the stack, and the roadmap marked with what has shipped; removed the stale "MVP v0.1" status line
+
 ## [0.9.0] — 2026-12-04
 
 ### Added
