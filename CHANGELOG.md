@@ -9,6 +9,11 @@ Versioning follows [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH
 
 ---
 
+## [0.8.2] — 2026-12-04
+
+### Added
+- Link previews: an Open Graph card (black on white, like the app) and per-exercise titles and descriptions when an exercise link is shared
+
 ## [0.8.1] — 2026-12-04
 
 ### Fixed

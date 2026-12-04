@@ -2,10 +2,21 @@ import type { Metadata } from 'next'
 import { GeistMono } from 'geist/font/mono'
 import './globals.css'
 
+const DESCRIPTION =
+  'Solve pandas and SQL exercises on real datasets. Your code runs in the browser and every task is graded automatically.'
+
 export const metadata: Metadata = {
+  metadataBase: new URL('https://dataforge-beta.vercel.app'),
   title: 'DataForge — Dataset Playground',
-  description:
-    'Open source platform for exploring datasets and solving data exercises in an integrated code playground.',
+  description: DESCRIPTION,
+  openGraph: {
+    type: 'website',
+    siteName: 'DataForge',
+    title: 'DataForge — Dataset Playground',
+    description: DESCRIPTION,
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'DataForge: pandas and SQL on real datasets, in your browser' }],
+  },
+  twitter: { card: 'summary_large_image', images: ['/og.png'] },
 }
 
 export default function RootLayout({

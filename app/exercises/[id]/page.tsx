@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getExerciseById, getExerciseSummaries } from '@/lib/exercises'
 import { PlaygroundLayout } from '@/components/playground/PlaygroundLayout'
@@ -31,4 +32,19 @@ export default async function PlaygroundPage({ params }: PlaygroundPageProps) {
 export function generateStaticParams() {
   const exercises = getExerciseSummaries()
   return exercises.map((ex) => ({ id: ex.slug }))
+}
+
+/** Shared links show the exercise itself, not just the site name */
+export async function generateMetadata({ params }: PlaygroundPageProps): Promise<Metadata> {
+  const { id } = await params
+  const exercise = getExerciseById(id)
+  if (!exercise) return {}
+  const title = `${exercise.title} — DataForge`
+  return {
+    title,
+    description: exercise.description,
+    // Next replaces (does not merge) the parent's openGraph, so the image is repeated here
+    openGraph: { title, description: exercise.description, images: ['/og.png'] },
+    twitter: { card: 'summary_large_image', title, description: exercise.description, images: ['/og.png'] },
+  }
 }
