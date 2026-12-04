@@ -57,7 +57,7 @@ export function ExerciseFiltersBar({ filters, onChange }: ExerciseFiltersProps) 
 
       {/* Difficulty toggles */}
       <div className="flex items-center gap-1">
-        <span className="text-xs tracking-ui uppercase opacity-40 mr-1">Difficulty:</span>
+        <span className="text-xs tracking-ui uppercase opacity-70 mr-1">Difficulty:</span>
         {DIFFICULTIES.map((d) => {
           const active = filters.difficulty?.includes(d)
           return (
@@ -80,7 +80,7 @@ export function ExerciseFiltersBar({ filters, onChange }: ExerciseFiltersProps) 
 
       {/* Language filter */}
       <div className="flex items-center gap-1">
-        <span className="text-xs tracking-ui uppercase opacity-40 mr-1">Language:</span>
+        <span className="text-xs tracking-ui uppercase opacity-70 mr-1">Language:</span>
         {LANGUAGES.map((lang) => {
           const active = filters.language === lang
           return (

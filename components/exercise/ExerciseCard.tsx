@@ -24,12 +24,12 @@ export function ExerciseCard({ exercise }: ExerciseCardProps) {
     >
       {/* Header: title + difficulty */}
       <div className="flex items-start justify-between gap-3 mb-3">
-        <h3
+        <h2
           className="text-sm font-bold tracking-ui uppercase leading-tight group-hover:underline"
           style={{ fontFamily: 'var(--font-mono)' }}
         >
           {exercise.title}
-        </h3>
+        </h2>
         <DifficultyBadge difficulty={exercise.difficulty} />
       </div>
 
@@ -41,7 +41,7 @@ export function ExerciseCard({ exercise }: ExerciseCardProps) {
       {/* Footer: dataset source, languages, tags */}
       <div className="flex flex-wrap items-center gap-1.5">
         {/* Dataset source — muted label */}
-        <span className="text-xs tracking-ui uppercase opacity-40 mr-1">
+        <span className="text-xs tracking-ui uppercase opacity-70 mr-1">
           {DATASET_SOURCE_LABELS[exercise.datasetSource]} ·
         </span>
 
