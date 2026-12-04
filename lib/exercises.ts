@@ -21,6 +21,7 @@ const DatasetMetaSchema = z.object({
   tags: z.array(z.string()),
   license: z.string(),
   url: z.string(),
+  sampleRows: z.number().int().positive().optional(),
 })
 
 const ExerciseSchema = z.object({

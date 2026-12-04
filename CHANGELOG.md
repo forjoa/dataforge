@@ -9,6 +9,11 @@ Versioning follows [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH
 
 ---
 
+## [0.2.1] — 2026-12-04
+
+### Fixed
+- Sentiment140 refused to run ("too large to load"): the exercise schema dropped the `sampleRows` field, so the 5,000-row sample was never used
+
 ## [0.2.0] — 2026-12-04
 
 ### Added
