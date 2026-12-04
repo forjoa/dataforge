@@ -1,0 +1,64 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { test, expect, type Page } from '@playwright/test'
+
+const TITANIC = readFileSync(join(__dirname, 'fixtures', 'titanic.parquet'))
+const PARQUET_URL = 'https://huggingface.co/datasets/test/titanic.parquet'
+
+/** Serve the Titanic dataset locally instead of hitting Hugging Face */
+async function mockHuggingFace(page: Page) {
+  await page.route('https://datasets-server.huggingface.co/**', (route) => {
+    const url = new URL(route.request().url())
+    if (url.pathname === '/parquet') {
+      return route.fulfill({
+        json: { parquet_files: [{ config: 'default', split: 'train', url: PARQUET_URL, size: TITANIC.length }] },
+      })
+    }
+    // Preview rows: an empty page is enough for these tests
+    return route.fulfill({ json: { rows: [], num_rows_total: 0, num_rows_per_page: 100 } })
+  })
+  await page.route(PARQUET_URL, (route) =>
+    route.fulfill({ body: TITANIC, headers: { 'content-type': 'application/octet-stream' } }),
+  )
+}
+
+/** Replace the editor's contents through Monaco's own model */
+async function setCode(page: Page, code: string) {
+  await page.locator('.monaco-editor').first().waitFor()
+  await page.evaluate((value) => {
+    const monaco = (window as unknown as { monaco?: { editor: { getModels: () => { setValue: (v: string) => void }[] } } }).monaco
+    monaco?.editor.getModels()[0]?.setValue(value)
+  }, code)
+}
+
+test('runs pandas code against the exercise dataset', async ({ page }) => {
+  await mockHuggingFace(page)
+  await page.goto('/exercises/titanic-survival-analysis')
+  await setCode(page, "rates = df.groupby('Sex')['Survived'].mean().round(3)\nprint(len(df))\nrates")
+  await page.getByRole('button', { name: /Run code/ }).click()
+
+  const output = page.getByRole('region', { name: 'Code output' })
+  await expect(output).toContainText(/Done in/)
+  await expect(output).toContainText('891 rows x 12 columns')
+  await expect(output).toContainText('female    0.742')
+  await expect(output).toContainText('male      0.189')
+
+  // Each run gets a fresh df: mutations do not leak into the next run
+  await setCode(page, "df['x'] = 1\nprint(df.shape)")
+  await page.getByRole('button', { name: /Run code/ }).click()
+  await expect(output).toContainText('(891, 13)')
+  await setCode(page, 'print(df.shape)')
+  await page.getByRole('button', { name: /Run code/ }).click()
+  await expect(output).toContainText('(891, 12)')
+})
+
+test('shows tracebacks from the user code only', async ({ page }) => {
+  await mockHuggingFace(page)
+  await page.goto('/exercises/titanic-survival-analysis')
+  await setCode(page, "x = 1\ndf['NotAColumn']")
+  await page.getByRole('button', { name: /Run code/ }).click()
+  const alert = page.getByRole('region', { name: 'Code output' }).getByRole('alert')
+  await expect(alert).toContainText("KeyError: 'NotAColumn'")
+  await expect(alert).toContainText('line 2')
+  await expect(alert).not.toContainText('pandas/core')
+})

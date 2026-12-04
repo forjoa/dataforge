@@ -29,7 +29,8 @@
       "twitter"
     ],
     "license": "CC BY",
-    "url": "https://huggingface.co/datasets/BrianLeung/sentiment140-csv"
+    "url": "https://huggingface.co/datasets/BrianLeung/sentiment140-csv",
+    "sampleRows": 5000
   },
   "statement": "## Sentiment Distribution Analysis\n\nSentiment140 contains 1.6 million tweets (the playground loads a random sample of 5,000) with binary sentiment labels: 0 (negative) and 4 (positive). It was created by Stanford researchers using emoticons as distant supervision.\n\n### Tasks\n\n1. **Label balance**: How balanced is the dataset? Compute the percentage of positive vs negative samples.\n\n2. **User activity**: Which are the top 10 most active users (by tweet count)? Is there a correlation between user activity and sentiment?\n\n3. **Text length**: Compute the distribution of tweet lengths (character count) for positive vs negative tweets. Is there a difference?\n\n4. **Time patterns**: Parse the `Date` column and analyze whether sentiment varies by hour of day or day of week.\n\n5. **Cleaning audit**: How many tweets contain URLs? How many contain `@` mentions? Compute these as percentages of the total dataset.",
   "starterCode": {

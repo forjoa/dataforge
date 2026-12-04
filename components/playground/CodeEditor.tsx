@@ -1,6 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import { useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import type { Language } from '@/lib/types'
 import { LANGUAGE_LABELS } from '@/lib/constants'
@@ -34,11 +35,15 @@ interface CodeEditorProps {
   onChange: (code: string) => void
   onLanguageChange: (language: Language) => void
   onReset: () => void
+  /** Run the current code; omitted for languages that cannot run in the browser yet */
+  onRun?: () => void
+  /** Disables Run while a previous run is still loading or executing */
+  isRunning?: boolean
 }
 
 /**
  * Monaco-based code editor with language switcher tabs and a Run button.
- * Run is non-functional in v0.1 — shows a toast pointing to v0.2.
+ * Run (or Ctrl/Cmd + Enter) executes Python in the browser; other languages show a notice.
  */
 export function CodeEditor({
   code,
@@ -47,13 +52,24 @@ export function CodeEditor({
   onChange,
   onLanguageChange,
   onReset,
+  onRun,
+  isRunning = false,
 }: CodeEditorProps) {
   function handleRun() {
-    toast('Coming in v0.2', {
-      description:
-        'In-browser code execution (Python via Pyodide, SQL via sql.js) is planned for the next release.',
+    if (onRun) {
+      if (!isRunning) onRun()
+      return
+    }
+    toast(`${LANGUAGE_LABELS[language]} can't run in the browser yet`, {
+      description: 'Python runs in your browser today; SQL via sql.js is next on the roadmap.',
     })
   }
+
+  // Monaco registers its keybinding once, so it calls whatever handleRun is current via a ref
+  const runRef = useRef(handleRun)
+  useEffect(() => {
+    runRef.current = handleRun
+  })
 
   return (
     <div className="flex flex-col h-full" style={{ borderLeft: '1px solid var(--border)' }}>
@@ -106,10 +122,13 @@ export function CodeEditor({
               color: 'var(--background)',
               borderColor: 'var(--foreground)',
               fontFamily: 'var(--font-mono)',
+              opacity: isRunning ? 0.7 : 1,
             }}
-            aria-label="Run code (coming in v0.2)"
+            disabled={isRunning}
+            aria-label="Run code (Ctrl or Cmd + Enter)"
+            title="Run (Ctrl/⌘ + Enter)"
           >
-            Run ▶
+            {isRunning ? 'Running…' : 'Run ▶'}
           </button>
         </div>
       </div>
@@ -133,6 +152,9 @@ export function CodeEditor({
             tabSize: 4,
             wordWrap: 'off',
             theme: 'dataforge-light',
+          }}
+          onMount={(editor, monaco) => {
+            editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runRef.current())
           }}
           beforeMount={(monaco) => {
             // Define custom black-and-white theme

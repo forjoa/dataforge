@@ -5,6 +5,8 @@ import type { Exercise } from '@/lib/types'
 import { ExerciseStatement } from './ExerciseStatement'
 import { CodeEditor } from './CodeEditor'
 import { VerificationPanel } from './VerificationPanel'
+import { OutputPanel } from './OutputPanel'
+import { usePythonRunner } from '@/hooks/usePythonRunner'
 import { DatasetCard } from '@/components/dataset/DatasetCard'
 import { useEditor } from '@/hooks/useEditor'
 import { DifficultyBadge, TagBadge } from '@/components/exercise/ExerciseBadge'
@@ -24,6 +26,9 @@ export function PlaygroundLayout({ exercise }: PlaygroundLayoutProps) {
     exercise.starterCode,
     defaultLanguage,
   )
+
+  const runner = usePythonRunner(exercise.dataset)
+  const isRunning = runner.state.status === 'loading' || runner.state.status === 'running'
 
   // Track which left panel tab is active: statement or dataset
   const [leftTab, setLeftTab] = useState<'statement' | 'dataset'>('statement')
@@ -96,8 +101,11 @@ export function PlaygroundLayout({ exercise }: PlaygroundLayoutProps) {
             onChange={setCode}
             onLanguageChange={setLanguage}
             onReset={resetCode}
+            onRun={language === 'python' ? () => runner.run(code) : undefined}
+            isRunning={isRunning}
           />
         </div>
+        <OutputPanel state={runner.state} onStop={runner.stop} onClear={runner.clear} />
         {exercise.tests && exercise.tests.length > 0 && (
           <VerificationPanel
             tests={exercise.tests}

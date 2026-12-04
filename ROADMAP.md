@@ -27,9 +27,9 @@ DataForge is an open source platform for exploring datasets and solving data exe
 **Why this phase exists**: A code editor without execution is a glorified text field. v0.2 adds in-browser execution via Pyodide (Python) and sql.js (SQL), turning DataForge from a reference tool into an interactive learning environment.
 
 **What it includes**:
-- Python execution via Pyodide (WebAssembly)
+- Python execution via Pyodide (WebAssembly) — ✅ shipped in 0.2.0
 - SQL execution via sql.js
-- Output panel with stdout, errors, and basic DataFrame rendering
+- Output panel with stdout, errors, and basic DataFrame rendering — ✅ text rendering shipped in 0.2.0
 - Local progress persistence via localStorage
 - Advanced filters and full-text search
 

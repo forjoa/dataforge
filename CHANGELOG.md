@@ -9,6 +9,15 @@ Versioning follows [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH
 
 ---
 
+## [0.2.0] — 2026-12-04
+
+### Added
+- **Run Python in the browser**: Run ▶ (or Ctrl/⌘ + Enter) executes the editor's code with Pyodide and pandas in a Web Worker, so the page never freezes and Stop always works
+- The exercise dataset is pre-loaded as `df` from the Hugging Face Parquet export (downloaded once per page); very large datasets such as Sentiment140 load a random 5,000-row sample instead
+- Every run gets a fresh copy of `df`, so experiments never leak into the next run
+- Output panel with progress (Starting Python → Loading pandas → Running), printed output, the value of a trailing expression (like a notebook cell), and tracebacks trimmed to your own code
+- Unit tests (Vitest) for the dataset download helpers and an end-to-end test (Playwright) that runs real pandas code; both run in CI
+
 ## [0.1.3] — 2026-12-04
 
 ### Fixed

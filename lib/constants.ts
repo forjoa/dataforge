@@ -28,3 +28,18 @@ export const DATASET_SOURCE_LABELS: Record<string, string> = {
 
 /** HuggingFace Datasets API base URL */
 export const HUGGINGFACE_DATASETS_API = 'https://datasets-server.huggingface.co'
+
+/** Largest Parquet download the code runner accepts; bigger datasets must set `sampleRows` */
+export const MAX_RUN_DATASET_BYTES = 40_000_000
+
+/** Rows per Datasets Server /rows request when sampling (the API maximum) */
+export const SAMPLE_PAGE_SIZE = 100
+
+/** Parallel /rows requests while sampling */
+export const SAMPLE_CONCURRENCY = 5
+
+/** Output beyond this many characters is cut off so a runaway print cannot freeze the page */
+export const MAX_OUTPUT_CHARS = 100_000
+
+/** Same-origin worker that runs Python via Pyodide */
+export const PYTHON_WORKER_URL = '/workers/python-runner.js'

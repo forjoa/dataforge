@@ -19,6 +19,11 @@ export interface DatasetMeta {
   license: string
   /** Canonical URL for the dataset */
   url: string
+  /**
+   * When set, the playground runs code on a random sample of this many rows instead of
+   * downloading the whole dataset (for datasets too large to load in a browser tab).
+   */
+  sampleRows?: number
 }
 
 export interface TestCase {
@@ -89,3 +94,34 @@ export interface DatasetPreviewState {
   columns: string[]
   totalRows: number
 }
+
+/** Lifecycle of one in-browser code run */
+export type RunStatus = 'idle' | 'loading' | 'running' | 'success' | 'error'
+
+export interface RunState {
+  status: RunStatus
+  /** Human-readable progress while loading, e.g. "Loading pandas" */
+  stage: string | null
+  /** Everything the code printed, plus the value of a trailing expression */
+  stdout: string
+  /** Python traceback (user frames only) or a loading error */
+  error: string | null
+  durationMs: number | null
+}
+
+/** Dataset bytes handed to the Python worker: whole Parquet files, or sampled rows */
+export type DatasetPayload =
+  | { format: 'parquet'; files: ArrayBuffer[] }
+  | { format: 'records'; records: DatasetRow[] }
+
+/** Messages from the page to public/workers/python-runner.js */
+export type RunnerRequest =
+  | { type: 'boot' }
+  | { type: 'run'; id: number; code: string; datasetKey: string; dataset?: DatasetPayload }
+
+/** Messages from the worker back to the page */
+export type RunnerEvent =
+  | { type: 'stage'; stage: string }
+  | { type: 'ready' }
+  | { type: 'stdout'; id: number; text: string }
+  | { type: 'done'; id: number; error: string | null; durationMs: number; datasetLoaded: boolean }
