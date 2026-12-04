@@ -1,15 +1,18 @@
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { HintList } from './HintList'
 
 interface ExerciseStatementProps {
   statement: string
+  /** Progressive hints, revealed one at a time below the statement */
+  hints?: string[]
 }
 
 /**
  * Renders the exercise statement Markdown with custom styled prose.
  * Uses react-markdown + remark-gfm for tables and task lists.
  */
-export function ExerciseStatement({ statement }: ExerciseStatementProps) {
+export function ExerciseStatement({ statement, hints = [] }: ExerciseStatementProps) {
   return (
     <div className="prose-dataforge overflow-y-auto h-full px-6 py-5">
       <ReactMarkdown
@@ -91,6 +94,7 @@ export function ExerciseStatement({ statement }: ExerciseStatementProps) {
       >
         {statement}
       </ReactMarkdown>
+      <HintList hints={hints} />
     </div>
   )
 }

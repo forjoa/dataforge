@@ -93,7 +93,7 @@ export function PlaygroundLayout({ exercise }: PlaygroundLayoutProps) {
         {/* Panel content */}
         <div className="flex-1 overflow-hidden">
           {leftTab === 'statement' ? (
-            <ExerciseStatement statement={exercise.statement} />
+            <ExerciseStatement statement={exercise.statement} hints={exercise.hints} />
           ) : (
             <div className="h-full overflow-y-auto p-4">
               <DatasetCard dataset={exercise.dataset} />

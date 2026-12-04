@@ -104,3 +104,14 @@ test('grades each task after a run', async ({ page }) => {
   await page.goto('/exercises')
   await expect(page.getByLabel('2 of 5 tasks passed')).toBeVisible()
 })
+
+test('reveals hints one at a time', async ({ page }) => {
+  await mockHuggingFace(page)
+  await page.goto('/exercises/titanic-survival-analysis')
+  const hints = page.getByRole('region', { name: 'Hints' })
+  await expect(hints).toContainText('Hints · 0/3')
+  await hints.getByRole('button', { name: 'Show a hint' }).click()
+  await expect(hints.getByRole('listitem')).toHaveCount(1)
+  await hints.getByRole('button', { name: 'Next hint' }).click()
+  await expect(hints.getByRole('listitem')).toHaveCount(2)
+})

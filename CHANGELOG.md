@@ -9,6 +9,11 @@ Versioning follows [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH
 
 ---
 
+## [0.7.0] — 2026-12-04
+
+### Added
+- Progressive hints below each statement ("Show a hint" → "Next hint"): the exercises had hints in their data, but they were never shown
+
 ## [0.6.0] — 2026-12-04
 
 ### Added
